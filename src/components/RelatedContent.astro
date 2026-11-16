@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getPostUrl, getNoteUrl } from "@/utils/content";
+import { formatDate } from "@/utils/text";
+
+interface Props {
+  entries: (CollectionEntry<"posts"> | CollectionEntry<"notes">)[];
+  title?: string;
+  class?: string;
+}
+
+const { entries, title = "Related Writing", class: className } = Astro.props;
+---
+
+{entries.length > 0 && (
+  <nav
+    aria-label="Related writing"
+    data-pagefind-ignore
+    class:list={["not-prose related-content", className]}
+  >
+    <h2 class="related-content__title">
+      {title}
+    </h2>
+    <ul class="related-content__list space-y-3">
+      {entries.map((entry) => {
+        const isNote = entry.collection === "notes";
+        const href = isNote
+          ? getNoteUrl(entry.id, entry.filePath)
+          : getPostUrl(entry.id, entry.filePath);
+        const date = formatDate(entry.data.published);
+        const typeLabel = isNote ? "Note" : "Essay";
+
+        return (
+          <li class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 group">
+            <div class="flex items-baseline gap-2 min-w-0">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted/60 shrink-0">
+                {typeLabel}
+              </span>
+              <a
+                href={href}
+                class="font-serif text-base text-foreground transition-colors group-hover:text-primary group-hover:underline truncate"
+              >
+                {entry.data.title}
+              </a>
+            </div>
+            <time
+              datetime={entry.data.published.toISOString()}
+              class="font-mono text-xs text-muted tabular-nums shrink-0"
+            >
+              {date}
+            </time>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+)}

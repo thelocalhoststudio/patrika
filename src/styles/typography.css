@@ -1,90 +1,811 @@
+/* ==========================================================================
+   Patrika — Typography & Editorial Styles
+   ========================================================================== */
+
 @plugin "@tailwindcss/typography";
 
-/* ─── Shared prose styling for rendered Markdown ─────────────────────────── */
+/* ==========================================================================
+   Markdown content
+   ========================================================================== */
+
 @utility markdown-content {
-  @apply prose prose-neutral prose-headings:font-serif prose-headings:font-light prose-p:font-serif
-         prose-a:text-foreground prose-blockquote:border-border prose-hr:border-border/50;
+  @apply prose prose-neutral max-w-none;
+
+  color: var(--foreground);
+  font-family: var(--font-serif);
+
+  /* Headings */
+  & h1,
+  & h2,
+  & h3,
+  & h4,
+  & h5,
+  & h6 {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+
+  & h1 {
+    @apply text-3xl sm:text-4xl;
+  }
+
+  & h2 {
+    @apply mt-12 text-2xl sm:text-3xl;
+  }
+
+  & h3 {
+    @apply mt-8 text-xl sm:text-2xl;
+  }
+
+  & h4 {
+    @apply mt-6 text-lg;
+  }
+
+  /* Paragraphs */
+  & p {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    line-height: 1.85;
+  }
+
+  /* Links */
+  & a {
+    color: var(--primary);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: color var(--transition-fast);
+  }
+
+  & a:hover {
+    color: var(--primary-hover);
+  }
+
+  /* Editorial body content links — marker hover flow */
+  & :is(p, li, blockquote) a:not(
+    .marginalia a,
+    .aside a,
+    .annotation a,
+    .margin-note a,
+    .footnotes a,
+    .toc a,
+    .backlinks a,
+    .editorial-caption a,
+    [data-footnote-ref],
+    [data-footnote-backref],
+    :has(img),
+    :has(picture),
+    .marginalia__reference,
+    .margin-note__number
+  ) {
+    display: inline;
+    background-image: linear-gradient(
+      104deg,
+      transparent 0%,
+      var(--marker-hover) 1.5%,
+      var(--marker-hover) 98.5%,
+      transparent 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 0% var(--marker-height, 0.55em);
+    background-position: 0 var(--marker-offset, 88%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding-inline: 0.15em;
+    transition:
+      background-size var(--transition-marker, 240ms cubic-bezier(0.25, 1, 0.5, 1)),
+      color var(--transition-fast);
+  }
+
+  & :is(p, li, blockquote) a:not(
+    .marginalia a,
+    .aside a,
+    .annotation a,
+    .margin-note a,
+    .footnotes a,
+    .toc a,
+    .backlinks a,
+    .editorial-caption a,
+    [data-footnote-ref],
+    [data-footnote-backref],
+    :has(img),
+    :has(picture),
+    .marginalia__reference,
+    .margin-note__number
+  ):hover,
+  & :is(p, li, blockquote) a:not(
+    .marginalia a,
+    .aside a,
+    .annotation a,
+    .margin-note a,
+    .footnotes a,
+    .toc a,
+    .backlinks a,
+    .editorial-caption a,
+    [data-footnote-ref],
+    [data-footnote-backref],
+    :has(img),
+    :has(picture),
+    .marginalia__reference,
+    .margin-note__number
+  ):focus-visible {
+    background-size: 100% var(--marker-height, 0.55em);
+    color: var(--primary-hover);
+  }
+
+  /* Exclude image links from marker backgrounds and decorations */
+  & a:has(img),
+  & a:has(picture) {
+    background: none !important;
+    background-image: none !important;
+    text-decoration: none;
+  }
+
+  /* Lists */
+  & ul,
+  & ol {
+    padding-inline-start: 1.5em;
+  }
+
+  & li {
+    padding-inline-start: 0.25em;
+    line-height: 1.8;
+  }
+
+  & li::marker {
+    color: var(--muted);
+  }
+
+  & li > ul,
+  & li > ol {
+    margin-block: 0.5em;
+  }
+
+  /* Blockquotes */
+  & blockquote {
+    border-inline-start: 2px solid var(--border);
+    color: var(--muted);
+    font-style: italic;
+    padding-inline-start: 1.25em;
+  }
+
+  & blockquote p {
+    color: inherit;
+  }
+
+  & blockquote .editorial-attribution,
+  & blockquote .blockquote__attribution {
+    display: block;
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    margin-top: 0.75em;
+  }
+
+  /* Horizontal rules */
+  & hr:not(.editorial-divider) {
+    border-color: var(--border);
+    opacity: 0.65;
+    margin-block: 3em;
+  }
+
+  /* Hand-drawn pencil divider: :::pencil-divider */
+  & hr.editorial-divider,
+  .editorial-divider {
+    border: none;
+    height: 0.5em;
+    width: 4.5em;
+    max-width: 100%;
+    margin-inline: auto;
+    margin-block: 2.25em;
+    background: var(--pencil-divider) center / 100% 100% no-repeat;
+    opacity: 0.8;
+  }
+
+  /* Images */
+  & img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  /* Editorial image caption */
+  & .editorial-caption,
+  & :is(p:has(img), .gallery-single, .gallery-grid) + p:has(> em:only-child) {
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: center;
+    margin-top: -1em;
+    margin-bottom: 2em;
+  }
+
+  /* Tables */
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+  }
+
+  & thead {
+    border-bottom: 1px solid var(--foreground);
+  }
+
+  & th {
+    color: var(--foreground);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  & th,
+  & td {
+    border-bottom: 1px solid var(--border);
+    padding: 0.65em 0.75em;
+  }
+
+  /* Inline code */
+  & :not(pre) > code {
+    background: var(--surface);
+    border-radius: var(--radius);
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    padding: 0.15em 0.35em;
+  }
+
+  & :not(pre) > code::before,
+  & :not(pre) > code::after {
+    content: none;
+  }
+
+  /* Code blocks */
+  & pre {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+
+  & pre code {
+    font-family: inherit;
+  }
+
+  /* Strong and emphasis */
+  & strong {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  & em {
+    font-style: italic;
+  }
+
+  /* Subscript and superscript */
+  & sub,
+  & sup {
+    font-size: 0.75em;
+  }
 }
 
-/* ─── Footnotes ───────────────────────────────────────────────────────────── */
+/* ==========================================================================
+   Inline galleries (Sätteri plugin)
+   ========================================================================== */
+
+.markdown-content .gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-block: 2rem;
+}
+
+.markdown-content .gallery-single {
+  margin-block: 2rem;
+}
+
+.markdown-content .gallery-item {
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.markdown-content .gallery-item__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: zoom-in;
+  transition: transform var(--transition-fast);
+}
+
+.markdown-content .gallery-item__image:hover {
+  transform: scale(1.02);
+}
+
+/* ==========================================================================
+   Footnotes
+   ========================================================================== */
+
 .markdown-content .footnotes {
-  @apply mt-12 border-t border-border pt-6 text-sm text-muted-foreground;
+  margin-top: 3rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
 
-  ol {
-    @apply space-y-4;
-  }
+.markdown-content .footnotes ol {
+  display: grid;
+  gap: 1rem;
+}
 
-  p {
-    @apply font-hand leading-relaxed;
-  }
-
-  .footnote-backref {
-    @apply no-underline text-muted-foreground;
-  }
+.markdown-content .footnotes p {
+  margin-block: 0.25rem;
+  color: var(--muted);
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 .markdown-content .footnotes a {
-  @apply text-muted-foreground;  
+  color: var(--muted);
+  text-decoration: none;
+  background: none;
+  background-image: none;
 }
 
-/* ─── Annotations (:::aside / :::annotation) ─────────────────────────────── */
-
-.annotated .aside p,
-.annotated .annotation p {
-  @apply font-hand text-sm;
+.markdown-content .footnotes [data-footnote-backref],
+.markdown-content .footnotes .data-footnote-backref,
+.markdown-content .footnotes .footnote-backref {
+  margin-inline-start: 0.25em;
+  text-decoration: none;
+  color: var(--muted);
 }
 
-/* Mobile default: a normal block, set off with a left rule. */
-.annotated .aside,
-.annotated .annotation {
-  @apply font-mono;
-  margin-block: 1.5rem;
-  padding-left: 0.75rem;
-  border-left: 1px solid var(--border);
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--muted-foreground);
+/* ==========================================================================
+   Editorial Marginalia System
+   Covers .marginalia with variants:
+   - .marginalia--aside (:::aside)
+   - .marginalia--annotation (:::annotation)
+   - .marginalia--footnote (Markdown footnotes)
+   ========================================================================== */
+
+/* Mobile / default in-flow layout: subtle left border within article flow */
+
+.markdown-content .marginalia,
+.markdown-content .aside,
+.markdown-content .annotation,
+.markdown-content .margin-note {
+  display: block;
+  margin-block: 1rem;
+  border-inline-start: 1px solid var(--marginalia-border);
+  padding-inline-start: 0.75rem;
+  color: var(--marginalia-text);
+  font-family: var(--marginalia-font-family);
+  font-size: var(--marginalia-font-size);
+  line-height: var(--marginalia-line-height);
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.annotated .aside__label,
-.annotated .annotation__label {
+.markdown-content .marginalia p,
+.markdown-content .marginalia__content p,
+.markdown-content .aside p,
+.markdown-content .annotation p {
+  margin-block: 0.25rem;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.markdown-content .marginalia__label,
+.markdown-content .aside__label,
+.markdown-content .annotation__label {
   display: block;
   margin-bottom: 0.25rem;
+  font-family: var(--font-mono);
   font-style: normal;
   font-size: 0.625rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--muted-foreground);
-  opacity: 0.7;
+  color: var(--marginalia-label);
+  opacity: 0.75;
 }
 
-.annotated .aside__date,
-.annotated .annotation__date {
+.markdown-content .marginalia__date,
+.markdown-content .aside__date,
+.markdown-content .annotation__date {
   display: block;
   margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-style: normal;
-  opacity: 0.7;
+  color: var(--marginalia-label);
+  opacity: 0.75;
 }
 
-/* Desktop: reserve a right-hand gutter on the container, float notes into
-   it. A float is positioned at its point of insertion in the flow, so this
-   keeps each note level with the paragraph it follows — unlike a CSS grid
-   auto-placement approach, which doesn't reliably pair a fixed-column item
-   with the row of the sibling immediately before it. */
+/* Footnote references in body text */
+.markdown-content sup:has(> a[data-footnote-ref]) {
+  font-size: 0.75em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+  top: -0.4em;
+  margin-inline-start: 0.1em;
+}
+
+.markdown-content a[data-footnote-ref],
+.markdown-content .marginalia__reference {
+  color: var(--marginalia-accent);
+  background: none;
+  background-image: none;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.markdown-content a[data-footnote-ref]:hover,
+.markdown-content .marginalia__reference:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+/* Footnote number inside margin note */
+.markdown-content .marginalia__number,
+.markdown-content .margin-note__number {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--marginalia-accent);
+  font-weight: 500;
+  text-decoration: none;
+  margin-inline-end: 0.25rem;
+  transition: color var(--transition-fast);
+}
+
+.markdown-content .marginalia__number:hover,
+.markdown-content .margin-note__number:hover {
+  text-decoration: underline;
+  color: var(--primary-hover);
+}
+
+.markdown-content .marginalia__content,
+.markdown-content .margin-note__content {
+  color: inherit;
+  font-family: inherit;
+}
+
+.markdown-content .marginalia__p,
+.markdown-content .margin-note__p {
+  display: inline;
+}
+
+.markdown-content .marginalia__p + .marginalia__p,
+.markdown-content .margin-note__p + .margin-note__p {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+/* Compact treatment for long footnotes (>200 chars) */
+.markdown-content .marginalia--compact,
+.markdown-content .margin-note--compact {
+  font-size: var(--marginalia-font-size-compact);
+  line-height: 1.35;
+}
+
+/* Links inside marginalia */
+.markdown-content .marginalia a:not(.marginalia__number):not(.margin-note__number),
+.markdown-content .margin-note a:not(.margin-note__number) {
+  color: var(--primary);
+  background: none;
+  background-image: none;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  transition: color var(--transition-fast);
+}
+
+.markdown-content .marginalia a:not(.marginalia__number):not(.margin-note__number):hover,
+.markdown-content .margin-note a:not(.margin-note__number):hover {
+  color: var(--primary-hover);
+}
+
+/* Code inside marginalia */
+.markdown-content .marginalia code,
+.markdown-content .margin-note code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  background: var(--surface);
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius);
+}
+
+/* Desktop: annotations and margin notes float in the right margin.
+   Preserve the existing negative-margin layout. */
+
 @media (min-width: 1024px) {
   .annotated {
-    padding-right: 14rem;
+    padding-right: var(--margin-width);
   }
 
+  .annotated::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+
+  .annotated .marginalia,
   .annotated .aside,
-  .annotated .annotation {
+  .annotated .annotation,
+  .annotated .margin-note {
     float: right;
     clear: right;
-    width: 12rem;
-    margin-top: 0.25rem;
-    margin-bottom: 1.5rem;
-    margin-right: -14rem;
-    padding-left: 0;
-    border-left: 0;
+    width: calc(var(--margin-width) - var(--margin-gap));
+    margin-top: 0.15rem;
+    margin-right: calc(-1 * var(--margin-width));
+    margin-bottom: var(--marginalia-spacing);
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+}
+
+/* ==========================================================================
+   Handwritten editorial marks
+   ========================================================================== */
+
+/* Markdown highlighter: ==highlighted text== */
+
+.markdown-content mark,
+.markdown-content .editorial-highlight {
+  color: inherit;
+  background: transparent;
+  text-decoration: underline var(--mark);
+  text-decoration-thickness: 0.55em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.32em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Markdown pencil underline: ++underlined text++. */
+
+.editorial-underline,
+.hand-u {
+  background: var(--hand-line) left bottom / 100% .42em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-bottom: .22em;
+}
+
+/* Hand-drawn pencil circle: :circle[text] */
+
+.editorial-circle {
+  position: relative;
+  display: inline;
+  padding: 0.18em 0.45em;
+  background: var(--pencil-circle) center / 100% 100% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Markdown strikethrough: ~~text~~ (subtle pencil strike with visible native fallback) */
+
+.markdown-content del {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+  background: var(--pencil-strike) left 52% / 100% 0.35em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.markdown-content u,
+.markdown-content ins {
+  text-decoration: underline;
+  text-decoration-color: var(--marginalia-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: none;
+}
+
+/* Handwritten text treatment */
+
+.markdown-content .hand {
+  color: var(--primary);
+  font-family: var(--font-hand);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+/* ==========================================================================
+   Task lists
+   ========================================================================== */
+
+.markdown-content li:has(> input[type="checkbox"]) {
+  list-style: none;
+  padding-inline-start: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.markdown-content input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 0.95em;
+  height: 0.95em;
+  border: 1.5px solid var(--border);
+  border-radius: 2px;
+  background-color: transparent;
+  display: inline-grid;
+  place-content: center;
+  vertical-align: -0.1em;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: default;
+  transition: border-color var(--transition-fast);
+}
+
+.markdown-content input[type="checkbox"]:checked {
+  border-color: var(--primary);
+}
+
+.markdown-content input[type="checkbox"]:checked::before {
+  content: "";
+  position: absolute;
+  inset: -0.35em -0.3em 0 0.05em;
+  background-color: var(--primary);
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' preserveAspectRatio='none'%3E%3Cpath d='M2.5 11 C 4.5 12.5, 6 14.5, 7.5 17.5 C 10 11, 13.5 6, 18.5 1.8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  -webkit-mask: var(--tick) center / 100% 100% no-repeat;
+  mask: var(--tick) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Table of Contents (Articles with >= 3 H2 headings)
+   ========================================================================== */
+
+.toc {
+  margin-block: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 2px solid var(--border);
+  background: var(--surface);
+}
+
+.toc__title {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.toc__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.toc__link {
+  font-family: var(--font-serif);
+  font-size: 0.8125rem;
+  color: var(--muted);
+  background: none;
+  background-image: none;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.toc__link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+@media (min-width: 1024px) {
+  .annotated .toc {
+    float: right;
+    clear: right;
+    width: calc(var(--margin-width) - var(--margin-gap));
+    margin-top: 0;
+    margin-right: calc(-1 * var(--margin-width));
+    margin-bottom: 2rem;
+    padding: 0 0 1rem 0;
+    border-inline-start: 0;
+    border-bottom: 1px dashed var(--border);
+    background: transparent;
+  }
+}
+
+/* ==========================================================================
+   Backlinks & Related Content (Detail views)
+   ========================================================================== */
+
+.backlinks,
+.related-content {
+  clear: both;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.backlinks__title,
+.related-content__title {
+  font-family: var(--font-mono) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  margin-top: 0 !important;
+  margin-bottom: 0.5rem !important;
+  line-height: 1.4 !important;
+}
+
+.backlinks__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.backlinks__item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.backlinks__arrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  opacity: 0.6;
+  user-select: none;
+}
+
+.backlinks__link {
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--foreground);
+  background: none;
+  background-image: none;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.backlinks__link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Responsive reading adjustments
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .markdown-content {
+    font-size: 1rem;
+  }
+
+  .markdown-content h2 {
+    margin-top: 2.5em;
+  }
+
+  .markdown-content pre {
+    margin-inline: -0.5rem;
   }
 }

@@ -1,7 +1,6 @@
 ---
 title: On self-hosting as a form of attention
 published: 2026-05-28
-category: systems
 tags:
   - selfhosting
   - infrastructure

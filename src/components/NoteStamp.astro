@@ -1,0 +1,144 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate, slugify } from "@/utils/text";
+import { getStampVariation } from "@/utils/stamp";
+
+interface Props {
+  note: CollectionEntry<"notes">;
+  class?: string;
+}
+
+const { note, class: className } = Astro.props;
+
+const published = note.data.published;
+const isValidDate = published instanceof Date && !isNaN(published.getTime());
+
+if (!isValidDate) {
+  return null;
+}
+
+// Deterministic physical variations derived from note's stable id
+const noteSeed = note.id || (note as any).slug || "note";
+const v = getStampVariation(noteSeed);
+
+// Sourced directly from existing date formatting utility
+const fullFormattedDate = formatDate(published);
+const rawParts = fullFormattedDate.toUpperCase().replace(/,/g, "").split(/\s+/);
+// Day (e.g. "15"), Month (e.g. "JUN"), Year (e.g. "2026")
+const day = rawParts.length >= 1 ? rawParts[0] : published.getDate().toString().padStart(2, "0");
+const month = rawParts.length >= 2 ? rawParts[1] : published.toLocaleDateString("en-GB", { month: "short" }).toUpperCase();
+const year = rawParts.length >= 3 ? rawParts[2] : published.getFullYear().toString();
+
+const category = note.data.category?.trim();
+const categoryUpper = category ? category.toUpperCase() : undefined;
+
+// Deterministic SVG path and gradient IDs per note (no runtime Math.random)
+const slugKey = slugify(noteSeed);
+const pathId = `stamp-arc-${slugKey}`;
+const gradientId = `stamp-grad-${slugKey}`;
+const ariaLabel = `Published ${fullFormattedDate}${category ? ` in ${category}` : ""}`;
+
+const stampStyle = `transform: translate(${v.offsetX}px, ${v.offsetY}px) rotate(${v.rotation}deg); opacity: ${v.opacity}; --stamp-base-rotate: ${v.rotation}deg; --stamp-offset-x: ${v.offsetX}px; --stamp-offset-y: ${v.offsetY}px;`;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 100 100"
+  class:list={["note-stamp w-20 h-20 sm:w-24 sm:h-24 shrink-0", className]}
+  style={stampStyle}
+  role="img"
+  aria-label={ariaLabel}
+>
+  <title>{ariaLabel}</title>
+
+  <defs>
+    <!-- Directional ink pressure gradient reflecting hand-pressed contact angle -->
+    <linearGradient
+      id={gradientId}
+      gradientTransform={`rotate(${v.gradientAngle} 50 50)`}
+    >
+      <stop offset="0%" stop-color="currentColor" stop-opacity={v.gradientStartOpacity} />
+      <stop offset="100%" stop-color="currentColor" stop-opacity={v.gradientEndOpacity} />
+    </linearGradient>
+
+    {categoryUpper && (
+      <path
+        id={pathId}
+        d="M 13,56 A 37,37 0 1,1 87,56"
+        fill="none"
+      />
+    )}
+  </defs>
+
+  <!-- Outer circular outline with subtle hand-pressed micro-variation -->
+  <circle
+    cx="50"
+    cy="50"
+    r="47"
+    fill="none"
+    stroke={`url(#${gradientId})`}
+    stroke-width={v.outerStrokeWidth}
+    stroke-opacity={v.outerStrokeOpacity}
+    stroke-dasharray={`290 ${v.outerDashGap} 145 ${v.outerDashGap * 0.6}`}
+  />
+
+  <!-- Inner concentric circular outline (subtle center micro-shift & dash variation) -->
+  <circle
+    cx={v.innerCenterX}
+    cy={v.innerCenterY}
+    r="42"
+    fill="none"
+    stroke={`url(#${gradientId})`}
+    stroke-width={v.innerStrokeWidth}
+    stroke-opacity={v.innerStrokeOpacity}
+    stroke-dasharray={`260 ${v.innerDashGap} 130 ${v.innerDashGap * 0.7}`}
+  />
+
+  <!-- Category arc inside the inner circle (r=37 < inner r=42, following Robin's pattern) -->
+  {categoryUpper && (
+    <text
+      font-family="var(--font-mono)"
+      font-size="8"
+      font-weight="600"
+      letter-spacing="0.12em"
+      fill={`url(#${gradientId})`}
+    >
+      <textPath href={`#${pathId}`} startOffset="50%" text-anchor="middle">
+        {categoryUpper}
+      </textPath>
+    </text>
+  )}
+
+  <!-- Centred publication date (stacked Day, Month, Year inside inner circle) -->
+  <g fill={`url(#${gradientId})`} font-family="var(--font-mono)">
+    <text
+      x="50"
+      y={categoryUpper ? "46" : "44"}
+      text-anchor="middle"
+      font-size={categoryUpper ? "10" : "10.5"}
+      font-weight="600"
+      letter-spacing="0.06em"
+    >
+      {day}
+    </text>
+    <text
+      x="50"
+      y={categoryUpper ? "58" : "57"}
+      text-anchor="middle"
+      font-size={categoryUpper ? "8.5" : "9"}
+      font-weight="600"
+      letter-spacing="0.09em"
+    >
+      {month}
+    </text>
+    <text
+      x="50"
+      y={categoryUpper ? "70" : "69"}
+      text-anchor="middle"
+      font-size={categoryUpper ? "8" : "8.5"}
+      letter-spacing="0.09em"
+    >
+      {year}
+    </text>
+  </g>
+</svg>

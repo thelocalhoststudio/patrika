@@ -1,22 +1,5 @@
-// src/config/getConfig.ts
-// Merges user YAML config over default values.
-// Import this in layouts and pages — never import site.config.ts directly.
+// src/utils/config.ts
+// Re-exports getConfig from src/config/getConfig for backwards compatibility.
 
-import { getCollection } from 'astro:content'
-import { defaultConfig } from '@/site.config'
-import type { UserConfig } from '@/types'
-
-export async function getConfig(): Promise<UserConfig> {
-  const entries = await getCollection('siteConfig')
-  const userConfig = entries.find(e => e.id === 'config')?.data ?? {}
-
-  return {
-    ...defaultConfig,
-    ...userConfig,
-    // deep merge author so partial overrides don't wipe sibling fields
-    author: {
-      ...defaultConfig.author,
-      ...(userConfig.author ?? {}),
-    },
-  }
-}
+export { getConfig } from '@/config/getConfig';
+export type { AuthorConfig as UserConfig, AuthorConfig } from '@/types/config';

@@ -76,7 +76,7 @@ const isAstroImage = (src: unknown): src is ImageMetadata =>
       <img src={src} alt={alt} loading={loading} class={imageClass} />
     )}
     {caption && (
-      <figcaption class="mt-2 text-sm text-center text-muted-foreground leading-snug">{caption}</figcaption>
+      <figcaption class="mt-2 text-sm text-center text-muted leading-snug">{caption}</figcaption>
     )}
   </figure>
 )}

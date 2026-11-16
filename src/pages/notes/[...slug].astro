@@ -3,10 +3,14 @@ import { render } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import GalleryLightbox from "@/components/GalleryLightbox.astro";
 import StructuredData from "@/components/StructuredData.astro";
-import { getAllNotes, getNoteSlugPath, buildBacklinkMap } from "@/utils/content";
-import { formatDate } from "@/utils/text";
+import { getAllNotes, getNoteSlugPath, buildBacklinkMap, getRelatedEntries } from "@/utils/content";
+import { getEntryTaxonomyLinks } from "@/utils/browse";
+import { formatDate, slugify } from "@/utils/text";
 import { getAssetPath, absoluteUrl, getOgImagePath } from "@/utils/url";
-import { getConfig } from "@/utils/config";
+import { getConfig } from "@/config/getConfig";
+import { templateConfig } from "@/template.config";
+import RelatedContent from "@/components/RelatedContent.astro";
+import NoteStamp from "@/components/NoteStamp.astro";
 
 export async function getStaticPaths() {
   const notes = await getAllNotes();
@@ -20,92 +24,154 @@ export async function getStaticPaths() {
 const { note } = Astro.props;
 const { Content } = await render(note);
 
-const siteConfig = await getConfig();
+const authorConfig = await getConfig();
 const date = formatDate(note.data.published);
+const isUpdated = note.data.updated && formatDate(note.data.updated) !== date;
+const updatedDate = note.data.updated ? formatDate(note.data.updated) : undefined;
 
 const backlinkMap = await buildBacklinkMap();
 const noteSlug = getNoteSlugPath(note.id, note.filePath);
-const backlinks = [
-  ...new Map(
-    (backlinkMap.get(noteSlug) ?? [])
-      .filter((link) => link.slug !== noteSlug)
-      .map((link) => [link.slug, link] as const)
-  ).values(),
-];
+const backlinks = (backlinkMap.get(`notes:${noteSlug}`) ?? backlinkMap.get(noteSlug) ?? [])
+  .filter((link) => link.slug !== noteSlug);
+const relatedEntries = await getRelatedEntries(note);
+
+const categoryIndex = authorConfig.browse?.indexes?.find((idx) => idx.key === "category");
+const categoryHref = categoryIndex && note.data.category
+  ? getAssetPath(`browse/${categoryIndex.slug}/${slugify(note.data.category)}`)
+  : undefined;
+
+const taxonomyLinks = getEntryTaxonomyLinks(note, authorConfig.browse?.indexes ?? []).filter(
+  (tax) => tax.key !== "category"
+);
 
 const notePath = `/notes/${noteSlug}`;
-const schema = {
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  headline: note.data.title,
-  description: note.data.description ?? siteConfig.description,
-  datePublished: note.data.published.toISOString(),
-  dateModified: (note.data.updated ?? note.data.published).toISOString(),
-  author: { "@type": "Person", name: siteConfig.author.name },
-  image: absoluteUrl(getOgImagePath(notePath), Astro.site),
-  url: absoluteUrl(notePath, Astro.site),
-};
+const isAnnotated =
+  (authorConfig.annotations?.enabled ?? templateConfig.annotations.enabled) &&
+  (authorConfig.annotations?.marginFloat ?? templateConfig.annotations.marginFloat);
+
+const schema = templateConfig.seo.jsonLd.enabled
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: note.data.title,
+      description: note.data.note ?? note.data.description ?? authorConfig.description,
+      datePublished: note.data.published.toISOString(),
+      dateModified: (note.data.updated ?? note.data.published).toISOString(),
+      author: { "@type": "Person", name: authorConfig.author.name },
+      image: absoluteUrl(getOgImagePath(notePath), Astro.site ?? templateConfig.site.url),
+      url: absoluteUrl(notePath, Astro.site ?? templateConfig.site.url),
+    }
+  : undefined;
 ---
 
-<BaseLayout title={note.data.title} description={note.data.description} type="article">
-  <StructuredData schema={schema} slot="head" />
+<BaseLayout
+  title={note.data.title}
+  description={note.data.note ?? note.data.description}
+  type="article"
+>
+  {schema && <StructuredData schema={schema} slot="head" />}
   <div class="layout-content">
-    <article class="markdown-content mx-auto max-w-3xl py-8">
+    <article class:list={["markdown-content layout-prose py-8", { annotated: isAnnotated }]}>
       <a
         href={getAssetPath("notes")}
-        class="not-prose font-mono text-xs uppercase tracking-wide text-clay hover:underline"
+        class="not-prose font-mono text-xs uppercase tracking-wide text-primary hover:text-primary-hover hover:underline"
       >
-        ← Notes
+        {templateConfig.ui.navigation.backToNotes}
       </a>
 
-      <h1 class="not-prose mt-8 font-serif text-4xl leading-tight">
-        {note.data.title}
-      </h1>
+      <div class="not-prose mt-8 flex items-start justify-between gap-4 sm:gap-6">
+        <div class="min-w-0 flex-1">
+          <h1 class="font-serif text-3xl sm:text-4xl leading-tight">
+            {note.data.title}
+          </h1>
 
-      <div class="not-prose mt-4 flex items-center gap-2">
-        <time
-          datetime={note.data.published.toISOString()}
-          class="rounded-xs border border-border px-1 font-mono text-xs uppercase tabular-nums text-muted-foreground"
-        >
-          {date}
-        </time>
-        {note.data.category && (
-          <>
-            <span class="text-muted-foreground/50">·</span>
-            <span class="font-mono text-xs uppercase text-muted-foreground">
-              {note.data.category}
-            </span>
-          </>
-        )}
+          {note.data.note && (
+            <p class="mt-3 font-hand text-lg sm:text-xl text-primary leading-relaxed">
+              {note.data.note}
+            </p>
+          )}
+
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <time
+              datetime={note.data.published.toISOString()}
+              class="rounded-xs border border-border px-1 font-mono text-xs uppercase tabular-nums text-muted"
+            >
+              {date}
+            </time>
+            {isUpdated && (
+              <span class="font-mono text-xs text-muted/80">
+                (updated <time datetime={note.data.updated!.toISOString()} class="tabular-nums">{updatedDate}</time>)
+              </span>
+            )}
+            {note.data.category && (
+              <>
+                <span class="font-mono text-xs text-muted/50">·</span>
+                {categoryHref ? (
+                  <a href={categoryHref} class="font-mono text-xs uppercase text-muted hover:text-foreground hover:underline">
+                    {note.data.category}
+                  </a>
+                ) : (
+                  <span class="font-mono text-xs uppercase text-muted">{note.data.category}</span>
+                )}
+              </>
+            )}
+            {taxonomyLinks.map((tax) => (
+              <>
+                <span class="font-mono text-xs text-muted/50">·</span>
+                <a href={tax.href} class="font-mono text-xs uppercase text-muted hover:text-foreground hover:underline">
+                  {tax.value}
+                </a>
+              </>
+            ))}
+          </div>
+        </div>
+
+        <div class="shrink-0 -mt-1 sm:-mt-2">
+          <NoteStamp note={note} />
+        </div>
       </div>
 
       <hr class="not-prose mt-6 border-border/50" />
       <aside data-pagefind-body>
         <meta data-pagefind-meta="title[content]" content={note.data.title} />
+        <meta data-pagefind-meta="type[content]" content="Note" />
+        <meta data-pagefind-meta="date[content]" content={date} />
         <meta data-pagefind-sort="date[content]" content={note.data.published.toISOString()} />
-        <meta data-pagefind-filter="collection[content]" content={note.collection} />
-        <meta data-pagefind-filter="category[content]" content={note.data.category} />
+        <meta data-pagefind-filter="collection[content]" content="Notes" />
+        {note.data.category && (
+          <meta data-pagefind-filter="category[content]" content={note.data.category} />
+        )}
         <Content />
       </aside>
 
+      <RelatedContent entries={relatedEntries} />
+
       {backlinks.length > 0 && (
-        <div class="not-prose mt-10 border-t border-border/50 pt-4">
-          <h2 class="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+        <nav
+          aria-label="Backlinks"
+          data-pagefind-ignore
+          class="not-prose backlinks"
+        >
+          <h2 class="backlinks__title">
             Backlinks
           </h2>
-          <ul class="mt-2 space-y-1">
+          <ul class="backlinks__list">
             {backlinks.map((link) => (
-              <li>
+              <li class="backlinks__item">
+                <span class="backlinks__arrow" aria-hidden="true">↳</span>
                 <a
-                  href={getAssetPath(`notes/${link.slug}`)}
-                  class="font-serif text-foreground hover:underline"
+                  href={link.url}
+                  class="backlinks__link"
                 >
                   {link.title}
                 </a>
+                <span class="font-mono text-[10px] uppercase text-muted/60 tracking-wider ml-1.5 shrink-0">
+                  {link.collection === "posts" ? "Essay" : "Note"}
+                </span>
               </li>
             ))}
           </ul>
-        </div>
+        </nav>
       )}
     </article>
   </div>

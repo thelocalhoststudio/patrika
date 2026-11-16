@@ -10,7 +10,7 @@ const { title, eyebrow, lede } = Astro.props;
 
 <header class="mt-2 border-b border-border/50 py-6 md:mt-4 md:py-8">
   {eyebrow && (
-    <p class="mb-4 font-mono text-xs uppercase text-muted-foreground/70">
+    <p class="mb-4 font-mono text-xs uppercase text-muted/70">
       {eyebrow}
     </p>
   )}
@@ -21,7 +21,7 @@ const { title, eyebrow, lede } = Astro.props;
     </h1>
 
     {lede && (
-      <p class="max-w-sm font-serif text-sm font-light italic leading-relaxed text-muted-foreground">
+      <p class="max-w-sm font-serif text-sm font-light italic leading-relaxed text-muted">
         {lede}
       </p>
     )}

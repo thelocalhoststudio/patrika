@@ -3,7 +3,7 @@
  * (SVG → PNG). Zero client JS — every image is generated once at build time
  * by src/pages/og/[...path].png.ts.
  *
- * Card colors mirror the real theme tokens in src/styles/theme.css. satori
+ * Card colors mirror the real theme tokens in src/styles/tokens.css. satori
  * can't read CSS custom properties, so the resolved values are hardcoded here.
  */
 
@@ -19,7 +19,7 @@ const COLORS = {
   foreground: '#141413',
   muted:      '#8A867C',
   border:     '#C7C3B9',
-  clay:       '#d97757',
+  primary:    '#2a55a0',
 };
 
 const WIDTH = 1200;
@@ -133,7 +133,7 @@ export async function renderOgImage({ eyebrow, title, site }: OgImageInput): Pro
                       width: 10,
                       height: 10,
                       borderRadius: '50%',
-                      backgroundColor: COLORS.clay,
+                      backgroundColor: COLORS.primary,
                     },
                   },
                 },

@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageHeader from "@/components/PageHeader.astro";
 import { getAllPages, getPageSlugPath } from "@/utils/content";
+import { formatDate } from "@/utils/text";
 
 export async function getStaticPaths() {
   const pages = await getAllPages();
@@ -15,15 +16,19 @@ export async function getStaticPaths() {
 
 const { page } = Astro.props;
 const { Content } = await render(page);
+const updatedDate = page.data.updated ? formatDate(page.data.updated) : undefined;
 ---
 
 <BaseLayout title={page.data.title}>
   <div class="layout-content">
     <PageHeader title={page.data.title} />
 
-    <article data-pagefind-body class="markdown-content py-8">
+    <article data-pagefind-body class="layout-prose markdown-content py-8">
       <meta data-pagefind-meta="title[content]" content={page.data.title} />
+      <meta data-pagefind-meta="type[content]" content="Page" />
+      {updatedDate && <meta data-pagefind-meta="date[content]" content={updatedDate} />}
       <meta data-pagefind-sort="date[content]" content={page.data.updated?.toISOString()} />
+      <meta data-pagefind-filter="collection[content]" content="Pages" />
       <Content />
     </article>
   </div>

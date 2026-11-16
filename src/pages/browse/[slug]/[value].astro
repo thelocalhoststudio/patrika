@@ -5,7 +5,7 @@ import BrowseTabs from "@/components/BrowseTabs.astro";
 import BrowseList from "@/components/BrowseList.astro";
 import { getAllPosts, getAllNotes, getAllEntries } from "@/utils/content";
 import { getMetaValues, filterByMetaSlug } from "@/utils/browse";
-import { getConfig } from "@/utils/config";
+import { getConfig } from "@/config/getConfig";
 import { getAssetPath } from "@/utils/url";
 import type { BrowseIndexConfig } from "@/types";
 
@@ -39,12 +39,12 @@ const allNotes = await getAllNotes();
   <div class="layout-content">
     <a
       href={getAssetPath(`browse/${index.slug}`)}
-      class="font-mono text-xs uppercase tracking-wide text-clay hover:underline"
+      class="font-mono text-xs uppercase tracking-wide text-primary hover:text-primary-hover hover:underline"
     >
       ← {index.title}
     </a>
 
-    <PageHeader eyebrow={` Browse — ${index.title}`} title={value} />
+    <PageHeader eyebrow={`Browse — ${index.title}`} title={value} />
 
     <BrowseTabs defaultTab="all">
       <Fragment slot="all">

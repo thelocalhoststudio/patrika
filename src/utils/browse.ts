@@ -2,13 +2,15 @@
  * Browse utilities.
  *
  * Purely mechanical: these functions read whatever key they're given out of
- * an entry's `meta` object and compare slugs. They assign no meaning to any
- * key — "place", "trip", or anything else is only ever a config value
- * passed in by the caller (see site.config.ts's `browse.indexes`).
+ * an entry's `meta` object or top-level properties and compare slugs.
+ * They assign no meaning to any key — "place", "trip", or anything else is
+ * only ever a config value passed in by the caller (see config.yaml's `browse.indexes`).
  */
 
 import type { Post, Note } from "./content";
 import { slugify } from "./text";
+import { getAssetPath } from "./url";
+import type { BrowseIndexConfig } from "@/types/config";
 
 export type Entry = Post | Note;
 
@@ -17,12 +19,43 @@ export interface BrowseValue {
   slug:  string;
 }
 
-function metaValuesOf(entry: Entry, key: string): string[] {
-  const raw = entry.data.meta?.[key];
+export interface TaxonomyTermLink {
+  key: string;            // dimension key, e.g. "place"
+  dimensionTitle: string; // e.g. "Places"
+  dimensionSlug: string;  // e.g. "places"
+  value: string;          // e.g. "Osaka"
+  valueSlug: string;      // e.g. "osaka"
+  href: string;           // e.g. "/browse/places/osaka"
+}
 
-  if (!raw) return [];
+/**
+ * Extracts values for a given key from an entry.
+ * Checks `entry.data.meta[key]` first, then falls back to top-level `entry.data[key]`.
+ * Trims strings and filters out empty values.
+ */
+export function metaValuesOf(entry: Entry, key: string): string[] {
+  // 1. Check entry.data.meta?.[key] first
+  const metaVal = entry.data.meta?.[key];
+  if (metaVal !== undefined && metaVal !== null) {
+    const rawArr = Array.isArray(metaVal) ? metaVal : [metaVal];
+    const cleaned = rawArr
+      .map((v) => (v !== undefined && v !== null ? String(v).trim() : ""))
+      .filter((v) => v.length > 0);
+    if (cleaned.length > 0) {
+      return cleaned;
+    }
+  }
 
-  return Array.isArray(raw) ? raw : [raw];
+  // 2. Fall back to top-level entry.data[key] (e.g. for category or tags)
+  const directVal = (entry.data as Record<string, any>)[key];
+  if (directVal !== undefined && directVal !== null) {
+    const rawArr = Array.isArray(directVal) ? directVal : [directVal];
+    return rawArr
+      .map((v) => (v !== undefined && v !== null ? String(v).trim() : ""))
+      .filter((v) => v.length > 0);
+  }
+
+  return [];
 }
 
 /**
@@ -47,7 +80,7 @@ export function getMetaValues(entries: Entry[], key: string): BrowseValue[] {
   );
 }
 
-/** Entries whose `meta[key]` (flattened) includes the given value slug. */
+/** Entries whose `meta[key]` or top-level `[key]` (flattened) includes the given value slug. */
 export function filterByMetaSlug(
   entries: Entry[],
   key: string,
@@ -72,4 +105,37 @@ export function filterByYear(entries: Entry[], year: string): Entry[] {
   return entries.filter(
     (entry) => String(entry.data.published.getFullYear()) === year
   );
+}
+
+/**
+ * Returns all configured taxonomy links for a given entry.
+ * Only returns links for dimensions explicitly configured in browse.indexes.
+ */
+export function getEntryTaxonomyLinks(
+  entry: Entry,
+  configuredIndexes: BrowseIndexConfig[] = []
+): TaxonomyTermLink[] {
+  const links: TaxonomyTermLink[] = [];
+  const seen = new Set<string>();
+
+  for (const index of configuredIndexes) {
+    const values = metaValuesOf(entry, index.key);
+    for (const val of values) {
+      const valSlug = slugify(val);
+      const linkKey = `${index.key}:${valSlug}`;
+      if (valSlug && !seen.has(linkKey)) {
+        seen.add(linkKey);
+        links.push({
+          key: index.key,
+          dimensionTitle: index.title,
+          dimensionSlug: index.slug,
+          value: val,
+          valueSlug: valSlug,
+          href: getAssetPath(`browse/${index.slug}/${valSlug}`),
+        });
+      }
+    }
+  }
+
+  return links;
 }

@@ -1,6 +1,7 @@
 ---
 title: Morning light and early birds
 description: Morning light and early birds
+note: "waking early before the day makes its claims"
 published: 2026-06-15
 category: observation
 color: sky

@@ -54,88 +54,164 @@ export const wikilinkResolver = {
   },
 };
 
-// ── Text extraction from MDAST child nodes ────────────────────────────────────
-function extractHtml(node: any): string {
-  if (!node) return '';
-  switch (node.type) {
-    case 'text':       return escapeHtml(node.value ?? '');
-    case 'emphasis':   return `<em>${(node.children ?? []).map(extractHtml).join('')}</em>`;
-    case 'strong':     return `<strong>${(node.children ?? []).map(extractHtml).join('')}</strong>`;
-    case 'inlineCode': return `<code>${escapeHtml(node.value ?? '')}</code>`;
-    case 'link': {
-      const href = escapeAttr(node.url ?? '');
-      const text = (node.children ?? []).map(extractHtml).join('');
-      return `<a href="${href}">${text}</a>`;
-    }
-    case 'paragraph':  return `<p>${(node.children ?? []).map(extractHtml).join('')}</p>`;
-    default:
-      if (Array.isArray(node.children)) return node.children.map(extractHtml).join('');
-      return '';
-  }
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function escapeAttr(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-}
-
-// ── MDAST plugin: Obsidian text formatting ───────────────────────────────────
+// ── MDAST plugin: Obsidian text formatting & Pencil Underline ─────────────────
 // Wikilinks and image embeds are handled natively by Sätteri's `wikilinks`
-// feature; only comments and highlights need porting from remark-obsidian.ts.
+// feature; %%comments%%, ==highlights==, and ++underlines++ are handled here.
+
+const FORMAT_REGEX = /(?<=^|[\s\p{P}\p{S}])(?:==([^\s=](?:[\s\S]*?[^\s=])?)==|\+\+([^\s\+](?:[\s\S]*?[^\s\+])?)\+\+)(?=[\s\p{P}\p{S}]|$)/gu;
+
+/**
+ * Splits a text run into text, mark, and pencil underline AST nodes.
+ * Supports arbitrary mutual nesting (e.g., ==highlight with ++underline++==).
+ */
+export function splitMarks(value: string): any[] | null {
+  const stripped = value.replace(/%%[\s\S]*?%%/g, '');
+  const out: any[] = [];
+  let last = 0;
+
+  for (const m of stripped.matchAll(FORMAT_REGEX)) {
+    if (m.index > last) {
+      out.push({ type: 'text', value: stripped.slice(last, m.index) });
+    }
+
+    const isHighlight = m[1] !== undefined;
+    const content = isHighlight ? m[1] : m[2];
+    const innerChildren = splitMarks(content) ?? [{ type: 'text', value: content }];
+
+    out.push({
+      type: 'emphasis',
+      data: isHighlight
+        ? { hName: 'mark', hProperties: { className: ['editorial-highlight'] } }
+        : { hName: 'span', hProperties: { className: ['editorial-underline'] } },
+      children: innerChildren,
+    });
+
+    last = m.index + m[0].length;
+  }
+
+  if (last === 0) {
+    if (stripped !== value) return [{ type: 'text', value: stripped }];
+    return null;
+  }
+
+  if (last < stripped.length) {
+    out.push({ type: 'text', value: stripped.slice(last) });
+  }
+
+  return out;
+}
+
 export const obsidianTextFormatting = {
   name: 'obsidian-text-formatting',
   text(node: any, ctx: any) {
-    const value: string = node.value ?? '';
-    const stripped = value.replace(/%%[\s\S]*?%%/g, '');
-
-    const highlightRegex = /==(.+?)==/g;
-    if (!highlightRegex.test(stripped)) {
-      if (stripped !== value) ctx.setProperty(node, 'value', stripped);
-      return;
+    const parts = splitMarks(node.value ?? '');
+    if (parts) {
+      ctx.replaceNode(node, parts);
     }
-
-    const segments: Array<{ type: string; value: string }> = [];
-    let lastIndex = 0;
-    highlightRegex.lastIndex = 0;
-    let match: RegExpExecArray | null;
-    while ((match = highlightRegex.exec(stripped)) !== null) {
-      if (match.index > lastIndex) {
-        segments.push({ type: 'text', value: stripped.slice(lastIndex, match.index) });
-      }
-      segments.push({ type: 'html', value: `<mark>${escapeHtml(match[1])}</mark>` });
-      lastIndex = match.index + match[0].length;
-    }
-    if (lastIndex < stripped.length) {
-      segments.push({ type: 'text', value: stripped.slice(lastIndex) });
-    }
-
-    const parent = ctx.parent(node);
-    const index = ctx.indexOf(node);
-    if (!parent || index === undefined) return;
-
-    ctx.removeNode(node);
-    ctx.insertChildAt(parent, index, segments);
   },
 };
 
-// ── MDAST plugin: convert directives to HTML ─────────────────────────────────
+// ── MDAST plugin: Pencil underline (++underlined text++) ───────────────────────
+// Backward-compatible alias for obsidianTextFormatting.
+export const pencilUnderline = obsidianTextFormatting;
+
+// ── HAST plugin: blockquote attribution ──────────────────────────────────────
+// Detects if the final paragraph of a blockquote starts with an em dash (— or --)
+// and tags it with .editorial-attribution for restrained typography.
+export const blockquoteAttribution = {
+  name: 'blockquote-attribution',
+  element: {
+    filter: ['blockquote'],
+    visit(node: any, ctx: any) {
+      const pElements = (node.children ?? []).filter(
+        (c: any) => c.type === 'element' && c.tagName === 'p'
+      );
+      if (!pElements.length) return;
+      const lastP = pElements[pElements.length - 1];
+      const text = ctx.textContent(lastP).trim();
+      if (text.startsWith('—') || text.startsWith('--')) {
+        const existingClass = Array.isArray(lastP.properties?.className)
+          ? lastP.properties.className
+          : [];
+        ctx.setProperty(lastP, 'className', [
+          ...existingClass,
+          'editorial-attribution',
+          'blockquote__attribution',
+        ]);
+      }
+    },
+  },
+};
+
+// ── MDAST plugin: convert directives to AST container blocks & inline marks ──
 export const directiveToHtml = {
   name: 'directive-to-html',
+  textDirective(node: any, ctx: any) {
+    if (node.name !== 'circle') return;
+    ctx.replaceNode(node, {
+      type: 'emphasis',
+      data: {
+        hName: 'span',
+        hProperties: { className: ['editorial-circle'] },
+      },
+      children: node.children,
+    });
+  },
+  leafDirective(node: any, ctx: any) {
+    if (node.name !== 'pencil-divider') return;
+    ctx.replaceNode(node, {
+      type: 'thematicBreak',
+      data: {
+        hName: 'hr',
+        hProperties: { className: ['editorial-divider'] },
+      },
+    });
+  },
   containerDirective(node: any, ctx: any) {
+    if (node.name === 'pencil-divider') {
+      ctx.replaceNode(node, {
+        type: 'thematicBreak',
+        data: {
+          hName: 'hr',
+          hProperties: { className: ['editorial-divider'] },
+        },
+      });
+      return;
+    }
+
     const name: string = node.name;
     if (name !== 'aside' && name !== 'annotation') return;
 
-    const children: any[] = Array.isArray(node.children) ? node.children : [];
-    const innerHtml = children.map(extractHtml).join('\n');
+    const labelNode = {
+      type: 'paragraph',
+      data: {
+        hName: 'span',
+        hProperties: { className: ['marginalia__label', `${name}__label`] },
+      },
+      children: [{ type: 'text', value: name }],
+    };
 
-    const label = `<span class="${name}__label">${name}</span>`;
+    const children: any[] = [labelNode, ...(Array.isArray(node.children) ? node.children : [])];
+
     const date: string | undefined = node.attributes?.date;
-    const dateHtml = date ? `\n<span class="${name}__date">${escapeHtml(date)}</span>` : '';
+    if (date) {
+      children.push({
+        type: 'paragraph',
+        data: {
+          hName: 'span',
+          hProperties: { className: ['marginalia__date', `${name}__date`] },
+        },
+        children: [{ type: 'text', value: String(date) }],
+      });
+    }
 
-    const fullHtml = `<div class="${name}">${label}\n${innerHtml}${dateHtml}</div>`;
-    ctx.replaceNode(node, { type: 'html', value: fullHtml });
+    ctx.replaceNode(node, {
+      type: 'blockquote',
+      data: {
+        hName: 'div',
+        hProperties: { className: ['marginalia', `marginalia--${name}`, name] },
+      },
+      children,
+    });
   },
 };

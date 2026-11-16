@@ -5,12 +5,13 @@ import PostFeedItem from "./PostFeedItem.astro";
 interface Props {
   posts: (CollectionEntry<"posts"> | CollectionEntry<"notes">)[];
   variant?: "default" | "featured" | "archive";
+  class?: string;
 }
 
-const { posts, variant } = Astro.props;
+const { posts, variant = "default", class: className } = Astro.props;
 ---
 
-<div class="">
+<div class:list={["border-t border-border/40", className]}>
   {posts.map(post => (
     <PostFeedItem post={post} variant={variant} />
   ))}

@@ -8,7 +8,7 @@ title: Colophon
 
 ## Typography
 
-Body text is set in Literata, a book typeface designed for extended reading. Metadata, labels, and navigation use Space Mono.
+Body text is set in Literata, an editorial typeface designed for extended reading. Metadata, labels, and navigation use DM Mono. Margin annotations, footnotes, and handwritten thoughts use Patrick Hand.
 
 ## Hosting
 

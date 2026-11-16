@@ -144,3 +144,57 @@ export function galleryGrouping() {
     },
   };
 }
+
+// ── HAST plugin: image caption ───────────────────────────────────────────────
+function isEmphasisOnlyParagraph(node: Element): boolean {
+  if (node.tagName !== 'p') return false;
+  const nonWhitespace = (node.children || []).filter(
+    (c) => !(c.type === 'text' && (c as HastText).value.trim() === '')
+  );
+  return (
+    nonWhitespace.length === 1 &&
+    nonWhitespace[0].type === 'element' &&
+    (nonWhitespace[0] as Element).tagName === 'em'
+  );
+}
+
+export const imageCaption = {
+  name: 'image-caption',
+  element: {
+    filter: ['p'],
+    visit(node: Element, ctx: any) {
+      if (!isEmphasisOnlyParagraph(node)) return;
+      const parent = ctx.parent(node);
+      const index = ctx.indexOf(node);
+      if (!parent || index === undefined || index === 0) return;
+
+      let prevIdx = index - 1;
+      while (
+        prevIdx >= 0 &&
+        parent.children[prevIdx].type === 'text' &&
+        (parent.children[prevIdx] as HastText).value.trim() === ''
+      ) {
+        prevIdx--;
+      }
+      if (prevIdx < 0) return;
+      const prev = parent.children[prevIdx];
+      if (prev.type === 'element') {
+        const classes = Array.isArray(prev.properties?.className)
+          ? prev.properties.className.join(' ')
+          : String(prev.properties?.class || '');
+        const isGallery =
+          prev.tagName === 'div' &&
+          (classes.includes('gallery-single') || classes.includes('gallery-grid'));
+        const isImgP =
+          prev.tagName === 'p' &&
+          prev.children.some((c: any) => c.type === 'element' && c.tagName === 'img');
+        if (isGallery || isImgP) {
+          const existing = Array.isArray(node.properties?.className)
+            ? node.properties.className
+            : [];
+          ctx.setProperty(node, 'className', [...existing, 'editorial-caption']);
+        }
+      }
+    },
+  },
+};

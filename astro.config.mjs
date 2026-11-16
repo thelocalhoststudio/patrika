@@ -3,14 +3,16 @@ import { defineConfig, fontProviders } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
-
 import sitemap from "@astrojs/sitemap";
-import { wikilinkResolver, directiveToHtml, obsidianTextFormatting } from './src/plugins/satteri.ts';
-import { resolveVaultImagePaths, imageAttributes, galleryGrouping } from './src/plugins/satteri-gallery.ts';
+import { templateConfig } from './src/template.config.ts';
+
+import { wikilinkResolver, directiveToHtml, obsidianTextFormatting, blockquoteAttribution } from './src/plugins/satteri.ts';
+import { resolveVaultImagePaths, imageAttributes, galleryGrouping, imageCaption } from './src/plugins/satteri-gallery.ts';
+import { collectFootnotes, renderMarginNotes } from './src/plugins/satteri-footnotes.ts';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://your-site.example', // ← replace with your domain (also update config.yaml)
+  site: templateConfig.site.url,
 
   vite: {
     plugins: [tailwindcss()],
@@ -51,12 +53,20 @@ export default defineConfig({
       fallbacks: ["serif"],
       formats: ["woff", "ttf"],
     },
+    {
+      name: "Caveat",
+      cssVariable: "--font-caveat",
+      provider: fontProviders.fontsource(),
+      weights: [400, 500, 600, 700],
+      fallbacks: ["cursive", "Patrick Hand", "serif"],
+      formats: ["woff", "ttf"],
+    },
   ],
 
   markdown: {
     processor: satteri({
       mdastPlugins: [directiveToHtml, obsidianTextFormatting, resolveVaultImagePaths],
-      hastPlugins: [wikilinkResolver, imageAttributes, galleryGrouping],
+      hastPlugins: [wikilinkResolver, imageAttributes, galleryGrouping, imageCaption, collectFootnotes, renderMarginNotes, blockquoteAttribution],
       features: {
         wikilinks: true,
         directive: true,

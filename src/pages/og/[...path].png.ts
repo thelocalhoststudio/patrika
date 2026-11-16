@@ -5,7 +5,7 @@
  */
 
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { getConfig } from '@/utils/config';
+import { getConfig } from '@/config/getConfig';
 import {
   getAllPosts,
   getAllNotes,

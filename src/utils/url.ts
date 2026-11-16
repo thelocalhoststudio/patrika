@@ -1,3 +1,5 @@
+import { templateConfig } from "@/template.config";
+
 const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
 const baseRoot = base === "" ? "/" : `${base}/`;
 
@@ -17,7 +19,7 @@ export function absoluteUrl(
   path: string,
   site?: string | URL
 ): string {
-  return new URL(getAssetPath(path), site).toString();
+  return new URL(getAssetPath(path), site ?? templateConfig.site.url).toString();
 }
 
 /**

@@ -4,11 +4,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import ImageWrapper from "@/components/ImageWrapper.astro";
 import GalleryLightbox from "@/components/GalleryLightbox.astro";
 import StructuredData from "@/components/StructuredData.astro";
-import { getAllPosts, getPostSlugPath } from "@/utils/content";
+import { getAllPosts, getPostSlugPath, getPostUrl, getSeriesInfo, buildBacklinkMap, getRelatedEntries } from "@/utils/content";
+import { getEntryTaxonomyLinks } from "@/utils/browse";
 import { getCoverImage } from "@/utils/image";
-import { formatDate, calculateReadingTime } from "@/utils/text";
+import { formatDate, calculateReadingTime, extractTocHeadings, formatSeriesTitle, slugify } from "@/utils/text";
 import { getAssetPath, absoluteUrl, getOgImagePath } from "@/utils/url";
-import { getConfig } from "@/utils/config";
+import { getConfig } from "@/config/getConfig";
+import { templateConfig } from "@/template.config";
+import RelatedContent from "@/components/RelatedContent.astro";
 
 export async function getStaticPaths() {
   const posts = await getAllPosts();
@@ -22,34 +25,62 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
-const siteConfig = await getConfig();
+const authorConfig = await getConfig();
 const cover = getCoverImage(post.data.cover);
 const date = formatDate(post.data.published);
-const readingTime = calculateReadingTime(post.body ?? "");
+const isUpdated = post.data.updated && formatDate(post.data.updated) !== date;
+const updatedDate = post.data.updated ? formatDate(post.data.updated) : undefined;
 
-const postPath = `/posts/${getPostSlugPath(post.id, post.filePath)}`;
-const schema = {
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  headline: post.data.title,
-  description: post.data.description,
-  datePublished: post.data.published.toISOString(),
-  dateModified: (post.data.updated ?? post.data.published).toISOString(),
-  author: { "@type": "Person", name: siteConfig.author.name },
-  image: absoluteUrl(getOgImagePath(postPath), Astro.site),
-  url: absoluteUrl(postPath, Astro.site),
-};
+const readingTime = calculateReadingTime(post.body ?? "");
+const tocHeadings = extractTocHeadings(post.body ?? "");
+
+const seriesInfo = post.data.series
+  ? await getSeriesInfo(post.id, post.data.series)
+  : undefined;
+
+const postSlug = getPostSlugPath(post.id, post.filePath);
+const postPath = `/posts/${postSlug}`;
+const isAnnotated =
+  (authorConfig.annotations?.enabled ?? templateConfig.annotations.enabled) &&
+  (authorConfig.annotations?.marginFloat ?? templateConfig.annotations.marginFloat);
+
+const backlinkMap = await buildBacklinkMap();
+const backlinks = backlinkMap.get(`posts:${postSlug}`) ?? backlinkMap.get(postSlug) ?? [];
+const relatedEntries = await getRelatedEntries(post);
+
+const categoryIndex = authorConfig.browse?.indexes?.find((idx) => idx.key === "category");
+const categoryHref = categoryIndex && post.data.category
+  ? getAssetPath(`browse/${categoryIndex.slug}/${slugify(post.data.category)}`)
+  : undefined;
+
+const taxonomyLinks = getEntryTaxonomyLinks(post, authorConfig.browse?.indexes ?? []).filter(
+  (tax) => tax.key !== "category"
+);
+
+const schema = templateConfig.seo.jsonLd.enabled
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.data.title,
+      description: post.data.description,
+      datePublished: post.data.published.toISOString(),
+      dateModified: (post.data.updated ?? post.data.published).toISOString(),
+      author: { "@type": "Person", name: authorConfig.author.name },
+      image: absoluteUrl(getOgImagePath(postPath), Astro.site ?? templateConfig.site.url),
+      url: absoluteUrl(postPath, Astro.site ?? templateConfig.site.url),
+    }
+  : undefined;
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description} type="article">
-  <StructuredData schema={schema} slot="head" />
+  {schema && <StructuredData schema={schema} slot="head" />}
   <div class="layout-content">
-    <article class="annotated markdown-content mx-auto max-w-4xl py-8">
+    <article class:list={["markdown-content layout-prose py-8", { annotated: isAnnotated }]}>
       <a
         href={getAssetPath("posts")}
-        class="not-prose font-mono text-xs uppercase tracking-wide text-clay hover:underline"
+        class="not-prose font-mono text-xs uppercase tracking-wide text-primary hover:text-primary-hover hover:underline"
       >
-        ← Essays
+        {templateConfig.ui.navigation.backToEssays}
       </a>
 
       {cover && (
@@ -65,28 +96,151 @@ const schema = {
         {post.data.title}
       </h1>
 
-      <div class="not-prose mt-4 flex items-center gap-2">
+      {post.data.description && (
+        <p class="not-prose mt-3 font-serif text-lg italic text-muted leading-relaxed">
+          {post.data.description}
+        </p>
+      )}
+
+      <div class="not-prose mt-4 flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
         <time
           datetime={post.data.published.toISOString()}
-          class="rounded-xs border border-border px-1 font-mono text-xs uppercase tabular-nums text-muted-foreground"
+          class="rounded-xs border border-border px-1 uppercase tabular-nums"
         >
           {date}
         </time>
-        <span class="text-muted-foreground/50">·</span>
-        <span class="font-mono text-xs uppercase text-muted-foreground">
-          {readingTime.text}
+
+        {isUpdated && (
+          <span class="text-muted/80">
+            (updated <time datetime={post.data.updated!.toISOString()} class="tabular-nums">{updatedDate}</time>)
+          </span>
+        )}
+
+        <span class="text-muted/50">·</span>
+        <span class="uppercase">
+          {readingTime.text} ({readingTime.words} words)
         </span>
+
+        {post.data.category && (
+          <>
+            <span class="text-muted/50">·</span>
+            {categoryHref ? (
+              <a href={categoryHref} class="uppercase hover:text-foreground hover:underline">
+                {post.data.category}
+              </a>
+            ) : (
+              <span class="uppercase">{post.data.category}</span>
+            )}
+          </>
+        )}
+
+        {taxonomyLinks.map((tax) => (
+          <>
+            <span class="text-muted/50">·</span>
+            <a href={tax.href} class="uppercase hover:text-foreground hover:underline">
+              {tax.value}
+            </a>
+          </>
+        ))}
+
+        {seriesInfo && post.data.series && (
+          <>
+            <span class="text-muted/50">·</span>
+            <span class="text-primary uppercase">
+              Part {seriesInfo.index + 1} of {formatSeriesTitle(post.data.series)}
+            </span>
+          </>
+        )}
       </div>
 
       <hr class="not-prose mt-6 border-border/50" />
 
       <aside data-pagefind-body>
         <meta data-pagefind-meta="title[content]" content={post.data.title} />
+        <meta data-pagefind-meta="type[content]" content="Essay" />
+        <meta data-pagefind-meta="date[content]" content={date} />
         <meta data-pagefind-sort="date[content]" content={post.data.published.toISOString()} />
-        <meta data-pagefind-filter="collection[content]" content={post.collection} />
+        <meta data-pagefind-filter="collection[content]" content="Essays" />
         <meta data-pagefind-filter="category[content]" content={post.data.category} />
+
+        {tocHeadings.length >= 3 && (
+          <nav
+            aria-label="Table of contents"
+            data-pagefind-ignore
+            class="toc not-prose"
+          >
+            <p class="toc__title">Contents</p>
+            <ol class="toc__list">
+              {tocHeadings.map((h) => (
+                <li class="toc__item">
+                  <a href={`#${h.slug}`} class="toc__link">
+                    {h.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+
         <Content />
       </aside>
+
+      {seriesInfo && seriesInfo.total > 1 && post.data.series && (
+        <nav
+          aria-label="Series contents"
+          data-pagefind-ignore
+          class="not-prose mt-12 border-t border-border/60 pt-6 font-mono text-xs"
+        >
+          <div class="flex items-center justify-between text-muted uppercase tracking-wider">
+            <span>Series: {formatSeriesTitle(post.data.series)}</span>
+            <span>{seriesInfo.index + 1} of {seriesInfo.total}</span>
+          </div>
+          <ol class="mt-3 space-y-1.5 font-serif text-sm">
+            {seriesInfo.posts.map((sp, idx) => (
+              <li class="flex items-baseline gap-2">
+                <span class="font-mono text-xs text-muted/70">{idx + 1}.</span>
+                {sp.id === post.id ? (
+                  <span class="font-medium text-foreground">{sp.data.title} (current)</span>
+                ) : (
+                  <a href={getPostUrl(sp.id, sp.filePath)} class="text-primary hover:underline">
+                    {sp.data.title}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <RelatedContent entries={relatedEntries} />
+
+      {backlinks.length > 0 && (
+        <nav
+          aria-label="Backlinks"
+          data-pagefind-ignore
+          class="not-prose backlinks"
+        >
+          <h2 class="backlinks__title">
+            Backlinks
+          </h2>
+          <ul class="backlinks__list">
+            {backlinks.map((link) => (
+              <li class="backlinks__item">
+                <span class="backlinks__arrow" aria-hidden="true">↳</span>
+                <a
+                  href={link.url}
+                  class="backlinks__link"
+                >
+                  {link.title}
+                </a>
+                <span class="font-mono text-[10px] uppercase text-muted/60 tracking-wider ml-1.5 shrink-0">
+                  {link.collection === "posts" ? "Essay" : "Note"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </article>
   </div>
   <GalleryLightbox />

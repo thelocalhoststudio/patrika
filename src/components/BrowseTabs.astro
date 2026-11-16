@@ -38,7 +38,7 @@ const { defaultTab = "all", groupName = "collection-filter" } = Astro.props;
     checked={defaultTab === "notes"}
   />
 
-  <nav class="flex gap-6 border-b border-border/50 pb-4 font-mono text-xs uppercase tracking-wide text-muted-foreground">
+  <nav class="flex gap-6 border-b border-border/50 pb-4 font-mono text-xs uppercase tracking-wide text-muted">
     <label
       for={`${groupName}-all`}
       class="cursor-pointer transition-colors hover:text-foreground peer-checked/all:text-foreground peer-checked/all:underline peer-checked/all:underline-offset-4"

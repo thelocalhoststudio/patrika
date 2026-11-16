@@ -4,7 +4,7 @@ import PageHeader from "@/components/PageHeader.astro";
 import BrowseValueList from "@/components/BrowseValueList.astro";
 import { getAllEntries } from "@/utils/content";
 import { getMetaValues } from "@/utils/browse";
-import { getConfig } from "@/utils/config";
+import { getConfig } from "@/config/getConfig";
 import { getAssetPath } from "@/utils/url";
 import type { BrowseIndexConfig } from "@/types";
 
@@ -31,12 +31,12 @@ const values = getMetaValues(allEntries, index.key);
   <div class="layout-content">
     <a
       href={getAssetPath("browse")}
-      class="font-mono text-xs uppercase tracking-wide text-clay hover:underline"
+      class="font-mono text-xs uppercase tracking-wide text-primary hover:text-primary-hover hover:underline"
     >
       ← Browse
     </a>
 
-    <PageHeader eyebrow=" Browse" title={index.title} />
+    <PageHeader eyebrow="Browse" title={index.title} />
 
     <div class="mt-8">
       <BrowseValueList

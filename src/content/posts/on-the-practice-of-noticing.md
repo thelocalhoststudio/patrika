@@ -2,7 +2,10 @@
 title: On the Practice of Noticing
 description: There is a kind of attention that doesn't grasp at things but lets them arrive. I've been trying to cultivate it for the better part of a year, with mixed results.
 published: 2026-02-01
+updated: 2026-02-15
 category: Essays
+series: Attention and Notebooks
+seriesOrder: 1
 tags:
   - attention
   - noticing
@@ -27,8 +30,22 @@ Somewhere in growing up we acquire a filter. We learn to scan for relevance, to 
 
 I think the cost is a kind of low-grade numbness. A sense that the world has already been fully accounted for, that there is nothing left to discover in the ordinary.[^1]
 
-The practice itself is mundane. Walking without headphones. Eating without a screen. What surprised me was how difficult they are — not because I lack discipline, but because the filter runs so deep.
+The practice itself is mundane. Walking without headphones. Eating without a screen. What surprised me was how difficult they are — not because I lack discipline, but because the filter runs so deep. The habit of attention is ++written in pencil++ before it becomes second nature.
+
+> To find the ordinary astonishing is to refuse the established order of what counts as remarkable.
+>
+> — Shunryu Suzuki
 
 What I notice, when I manage to notice, is mostly small things. The way light enters a room at a particular angle. The sound of a building — its hum, its creaks, the specific quality of its silence.
+
+![Light in room](posts/attachments/600x400.png)
+
+*Morning light filtering into the quiet corner of the studio.*
+
+A few daily intentions to keep in the notebook:
+
+- [ ] Wake up at first light
+- [x] Walk without headphones
+- [ ] Record the quiet hours
 
 [^1]: The word "ordinary" comes from the Latin *ordinarius* — conforming to an established order. To find the ordinary astonishing is, in a sense, to refuse the established order of what counts as remarkable.

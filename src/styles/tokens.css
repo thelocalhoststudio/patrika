@@ -1,0 +1,175 @@
+/* ==========================================================================
+   Patrika — Design Tokens
+   Warm paper · Pencil blue · Yellow highlighter
+   ========================================================================== */
+
+:root {
+  /* Keep dark mode prepared, but inactive for now. */
+  color-scheme: light;
+
+  /* ------------------------------------------------------------------------
+     Semantic colours
+     ------------------------------------------------------------------------ */
+
+  --background: light-dark(#F5F4ED, #191A17);
+  --surface: light-dark(#ECEAE2, #242620);
+
+  --foreground: light-dark(#141413, #E9E6DC);
+  --muted: light-dark(#8A867C, #A5A294);
+
+  --border: light-dark(#C7C3B9, #45483E);
+
+  /* Pencil blue — links, margin notes and handwritten marks */
+  --primary: light-dark(#2a55a0, #8fb0ea);
+  --primary-hover: light-dark(#1e4180, #b4caf2);
+  --on-primary: light-dark(#ffffff, #15171a);
+
+  /* Handwritten ink */
+  --ink: var(--primary);
+  --ink-muted: color-mix(in oklch, var(--ink) 65%, var(--muted));
+
+  /* Markdown highlighting */
+  --mark: light-dark(#f2e07a, #5a4e12);
+
+  /* Marker highlighter tokens */
+  --marker: light-dark(rgba(242, 224, 122, 0.45), rgba(210, 180, 40, 0.35));
+  --marker-hover: light-dark(rgba(242, 224, 122, 0.65), rgba(210, 180, 40, 0.5));
+  --marker-blue: color-mix(in oklch, var(--primary) 20%, transparent);
+  --marker-blue-hover: color-mix(in oklch, var(--primary) 30%, transparent);
+  --marker-height: 0.55em;
+  --marker-offset: 88%;
+  --transition-marker: 240ms cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Circular rubber stamp (restrained, muted indigo ink) */
+  --stamp-ink: light-dark(#2d3a5e, #8ca0d0);
+  --stamp-ink-muted: light-dark(rgba(45, 58, 94, 0.7), rgba(140, 160, 208, 0.6));
+
+  /* ------------------------------------------------------------------------
+     Hand-drawn pencil SVG assets (light-theme default)
+     ------------------------------------------------------------------------ */
+
+  /* Pencil underline (++text++) */
+  --hand-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.5 C 25 3, 55 7, 85 4 S 112 4.5, 119 3' fill='none' stroke='%232a55a0' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* Pencil circle (:circle[text]) */
+  --pencil-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M12 18 C 12 8, 30 5, 52 5 C 78 5, 95 9, 95 21 C 95 32, 75 36, 48 36 C 22 36, 6 32, 6 20 C 6 10, 20 6, 32 6' fill='none' stroke='%232a55a0' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+
+  /* Pencil strikethrough (~~text~~) */
+  --pencil-strike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.5 C 30 2, 60 4.5, 90 2.5 S 115 3.5, 119 2.8' fill='none' stroke='%238A867C' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+
+  /* Pencil divider (:::pencil-divider) */
+  --pencil-divider: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 6' preserveAspectRatio='none'%3E%3Cpath d='M2 3.2 C 20 2, 45 4.2, 62 2.6 S 75 3.4, 78 3' fill='none' stroke='%238A867C' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+
+  /* Dot-grid background */
+  --dot-grid: color-mix(in oklch, var(--border) 50%, transparent);
+  --dot-grid-size: 20px;
+
+  /* ------------------------------------------------------------------------
+     Typography & Font Roles
+     ------------------------------------------------------------------------ */
+
+  --font-serif: Literata, Georgia, serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+  --font-hand: "Patrick Hand", cursive, serif;
+  --font-caveat: Caveat, "Patrick Hand", cursive;
+  --accent-font-family: var(--font-caveat);
+
+  /* ------------------------------------------------------------------------
+     Marginalia (Footnotes, Asides & Annotations)
+     ------------------------------------------------------------------------ */
+
+  --marginalia-text: var(--primary);
+  --marginalia-text-secondary: var(--ink-muted);
+  --marginalia-label: var(--muted);
+  --marginalia-accent: var(--primary);
+  --marginalia-border: var(--border);
+  --marginalia-font-family: var(--font-hand);
+  --marginalia-font-size: 0.95rem;
+  --marginalia-font-size-compact: 0.825rem;
+  --marginalia-line-height: 1.5;
+  --marginalia-spacing: 1.25rem;
+
+  /* ------------------------------------------------------------------------
+     Layout
+     ------------------------------------------------------------------------ */
+
+  --wide-width: 72rem;
+  --content-width: 56rem;
+
+  --margin-width: 14rem;
+  --margin-gap: 2rem;
+
+  /* ------------------------------------------------------------------------
+     Shape and motion
+     ------------------------------------------------------------------------ */
+
+  --radius: 0;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --transition-fast: 120ms ease;
+}
+
+/* Explicit dark-theme SVG overrides prepared for when dark mode is enabled */
+:root[data-theme="dark"] {
+  --hand-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.5 C 25 3, 55 7, 85 4 S 112 4.5, 119 3' fill='none' stroke='%238fb0ea' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --pencil-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M12 18 C 12 8, 30 5, 52 5 C 78 5, 95 9, 95 21 C 95 32, 75 36, 48 36 C 22 36, 6 32, 6 20 C 6 10, 20 6, 32 6' fill='none' stroke='%238fb0ea' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --pencil-strike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.5 C 30 2, 60 4.5, 90 2.5 S 115 3.5, 119 2.8' fill='none' stroke='%23A5A294' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --pencil-divider: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 6' preserveAspectRatio='none'%3E%3Cpath d='M2 3.2 C 20 2, 45 4.2, 62 2.6 S 75 3.4, 78 3' fill='none' stroke='%23A5A294' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   Tailwind CSS v4 theme mappings
+   ========================================================================== */
+
+@theme inline {
+  /* Surfaces */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+
+  /* Text */
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+
+  /* Borders */
+  --color-border: var(--border);
+
+  /* Primary */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+
+  /* Editorial */
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-mark: var(--mark);
+  --color-marker: var(--marker);
+  --color-marker-hover: var(--marker-hover);
+  --color-marker-blue: var(--marker-blue);
+  --color-marker-blue-hover: var(--marker-blue-hover);
+  --color-stamp-ink: var(--stamp-ink);
+  --color-stamp-ink-muted: var(--stamp-ink-muted);
+  --color-dot-grid: var(--dot-grid);
+
+  /* Marginalia */
+  --color-marginalia-text: var(--marginalia-text);
+  --color-marginalia-text-secondary: var(--marginalia-text-secondary);
+  --color-marginalia-label: var(--marginalia-label);
+  --color-marginalia-accent: var(--marginalia-accent);
+  --color-marginalia-border: var(--marginalia-border);
+
+  /* Fonts */
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+  --font-hand: var(--font-hand);
+  --font-caveat: var(--font-caveat);
+
+  /* Radius */
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+
+  /* Layout dimensions */
+  --width-wide: var(--wide-width);
+  --width-content: var(--content-width);
+  --width-margin: var(--margin-width);
+  --spacing-margin-gap: var(--margin-gap);
+}

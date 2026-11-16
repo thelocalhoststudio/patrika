@@ -1,17 +1,20 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import PostFeed from "@/components/PostFeed.astro";
+import { templateConfig } from "@/template.config";
 
 interface Props {
   entries: (CollectionEntry<"posts"> | CollectionEntry<"notes">)[];
   emptyMessage?: string;
 }
 
-const { entries, emptyMessage = "Nothing here yet." } = Astro.props;
+const { entries, emptyMessage = templateConfig.ui.emptyMessage } = Astro.props;
 ---
 
 {entries.length > 0 ? (
-  <PostFeed posts={entries} variant="archive" />
+  <div class="layout-prose">
+    <PostFeed posts={entries} />
+  </div>
 ) : (
-  <p class="py-8 text-sm italic text-muted-foreground">{emptyMessage}</p>
+  <p class="py-8 text-sm italic text-muted">{emptyMessage}</p>
 )}

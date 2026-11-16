@@ -1,36 +1,30 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Patrika — Site Configuration
+# Patrika — Author Configuration
 # ─────────────────────────────────────────────────────────────────────────────
 # This file lives alongside your content in your Obsidian vault.
 # Only include the fields you want to override.
-# Defaults are defined in src/config/site.config.ts
+# Defaults are defined in src/config/defaults.ts.
+# Developer/template configuration is defined in src/template.config.ts.
 # ─────────────────────────────────────────────────────────────────────────────
 
-# ── Site identity ─────────────────────────────────────────────────────────────
 - id: config
+
+  # ── Site identity ───────────────────────────────────────────────────────────
   title: Patrika
   description: A field notebook, kept in the open
-  url: https://patrika.pages.dev  # ← replace with your domain
-  locale: en
-
-  # ── Author ────────────────────────────────────────────────────────────────────
 
   author:
-    name: The Localhost Studio           # ← replace
+    name: The Localhost Studio
     bio: A short line about who you are and what you write about.
-    url: https://amitkul.in  # ← replace
+    url: https://amitkul.in
     # avatar: /images/avatar.jpg
 
-  # ── Assets ───────────────────────────────────────────────────────────────────
-  # Uncomment to use a logo or custom OG image.
-  # Paths are relative to /public
-
+  # ── Branding ────────────────────────────────────────────────────────────────
   # logo: /images/logo.svg
   # ogImage: /images/og-default.jpg
+  showLogo: false
 
-  # ── Navigation ────────────────────────────────────────────────────────────────
-  # Top navigation links. Order here is order in the nav bar.
-
+  # ── Navigation ──────────────────────────────────────────────────────────────
   navigation:
     - title: Articles
       url: /posts
@@ -38,10 +32,10 @@
       url: /notes
     - title: Archive
       url: /archive
+    - title: Browse
+      url: /browse
     - title: About
       url: /about
-
-  # ── Footer links ──────────────────────────────────────────────────────────────
 
   footerLinks:
     - title: Now
@@ -51,45 +45,25 @@
     - title: RSS
       url: /rss.xml
 
-  # ── Social ────────────────────────────────────────────────────────────────────
-  # Supported icons: github, mastodon, twitter, rss, email
-
   social:
     - title: GitHub
       url: https://github.com/thelocalhoststudio
       icon: github
-    # - title: Mastodon
-    #   url: https://mastodon.social/@username  # ← replace or remove
-    #   icon: mastodon
     - title: RSS
       url: /rss.xml
       icon: rss
 
-  # ── Content display ───────────────────────────────────────────────────────────
+  # ── Homepage ────────────────────────────────────────────────────────────────
+  heroText: Notes, observations, and the occasional long read.
+  tagline: attention · craft · slowness
+  notebookQuote: ""
 
-  # Shown as the opening line on the garden homepage
-  heroText: Notes, observations, and the occasional long read.  # ← replace
-
-  # Shown in the footer (optional — remove the line to hide)
-  footerCredits: ""  # ← replace with your tagline, or delete this line
-
-  # Number of posts shown per archive page
+  # ── Content display ─────────────────────────────────────────────────────────
   postsPerPage: 8
-
-  # Number of recent entries shown on the homepage
   recentPosts: 4
+  footerCredits: ""
 
-  # ── Flags ─────────────────────────────────────────────────────────────────────
-
-  # Set to true if you have a logo defined above
-  showLogo: false
-
-  # ── Browse ────────────────────────────────────────────────────────────────────
-  # Generic index pages built from an optional `meta` object in post/note
-  # frontmatter. Each entry below turns `meta.<key>` into a browsable
-  # dimension at /browse/<slug>. Unconfigured meta keys are ignored.
-  # `slug` must not be "years" (that path is reserved for the date index).
-
+  # ── Discovery ───────────────────────────────────────────────────────────────
   browse:
     years: true
     indexes:

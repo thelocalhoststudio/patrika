@@ -27,12 +27,12 @@ const allNotes = await getAllNotes();
   <div class="layout-content">
     <a
       href={getAssetPath("browse/years")}
-      class="font-mono text-xs uppercase tracking-wide text-clay hover:underline"
+      class="font-mono text-xs uppercase tracking-wide text-primary hover:text-primary-hover hover:underline"
     >
       ← Years
     </a>
 
-    <PageHeader eyebrow=" Browse — Year" title={year} />
+    <PageHeader eyebrow="Browse — Year" title={year} />
 
     <BrowseTabs defaultTab="all">
       <Fragment slot="all">

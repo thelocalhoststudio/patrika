@@ -1,32 +1,390 @@
+/* ==========================================================================
+   Patrika — Global Styles
+   ========================================================================== */
+
+/* Tailwind and project styles */
 @import "tailwindcss";
-@import "./theme.css";
+@import "./tokens.css";
 @import "./typography.css";
 
-@utility layout-page { @apply w-full mx-auto px-6; max-width: var(--layout-width); }
-@utility layout-content { @apply w-full mx-auto px-6 sm:px-12; max-width: var(--layout-width); }
+/* ==========================================================================
+   Layout utilities
+   ========================================================================== */
 
-
-@layer base {
-
-  body {
-    /* background-image: radial-gradient(circle, rgba(140,115,90,0.28) 1px, transparent 1px); */
-    background-image: radial-gradient(circle, var(--dot-grid) 1px, transparent 1px);
-    background-size: 20px 20px;
-  }
-
+@utility layout-page {
+  @apply w-full mx-auto px-6 sm:px-12;
+  max-width: var(--wide-width);
 }
 
-/* ─── Pagefind search UI — mapped onto the site's own theme tokens ───────── */
+@utility layout-content {
+  @apply w-full mx-auto px-6 sm:px-12;
+  max-width: var(--wide-width);
+}
+
+@utility layout-prose {
+  @apply w-full mx-auto;
+  max-width: var(--content-width);
+}
+
+/* ==========================================================================
+   Editorial marker & analog utilities
+   ========================================================================== */
+
+@utility marker {
+  display: inline;
+  background-image: linear-gradient(
+    104deg,
+    transparent 0%,
+    var(--marker) 1.5%,
+    var(--marker) 98.5%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% var(--marker-height, 0.55em);
+  background-position: 0 var(--marker-offset, 88%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.15em;
+}
+
+@utility marker-hover {
+  display: inline;
+  background-image: linear-gradient(
+    104deg,
+    transparent 0%,
+    var(--marker-hover) 1.5%,
+    var(--marker-hover) 98.5%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 0% var(--marker-height, 0.55em);
+  background-position: 0 var(--marker-offset, 88%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.15em;
+  transition: background-size var(--transition-marker, 240ms cubic-bezier(0.25, 1, 0.5, 1));
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% var(--marker-height, 0.55em);
+  }
+}
+
+@utility marker-hover-flow {
+  display: inline;
+  background-image: linear-gradient(
+    104deg,
+    transparent 0%,
+    var(--marker-hover) 1.5%,
+    var(--marker-hover) 98.5%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 0% var(--marker-height, 0.55em);
+  background-position: 0 var(--marker-offset, 88%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.15em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition:
+    background-size var(--transition-marker, 240ms cubic-bezier(0.25, 1, 0.5, 1)),
+    color var(--transition-fast);
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% var(--marker-height, 0.55em);
+    color: var(--primary-hover);
+  }
+}
+
+@utility analog-soft {
+  filter: contrast(0.98) brightness(1.01);
+}
+
+/* Standalone marker classes for direct element application */
+.marker {
+  display: inline;
+  background-image: linear-gradient(
+    104deg,
+    transparent 0%,
+    var(--marker) 1.5%,
+    var(--marker) 98.5%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% var(--marker-height, 0.55em);
+  background-position: 0 var(--marker-offset, 88%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.15em;
+}
+
+.marker--blue {
+  background-image: linear-gradient(
+    104deg,
+    transparent 0%,
+    var(--marker-blue) 1.5%,
+    var(--marker-blue) 98.5%,
+    transparent 100%
+  );
+}
+
+.marker-hover {
+  display: inline;
+  background-image: linear-gradient(
+    104deg,
+    transparent 0%,
+    var(--marker-hover) 1.5%,
+    var(--marker-hover) 98.5%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 0% var(--marker-height, 0.55em);
+  background-position: 0 var(--marker-offset, 88%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.15em;
+  transition: background-size var(--transition-marker, 240ms cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.marker-hover:hover,
+.marker-hover:focus-visible {
+  background-size: 100% var(--marker-height, 0.55em);
+}
+
+.marker-hover--blue {
+  background-image: linear-gradient(
+    104deg,
+    transparent 0%,
+    var(--marker-blue-hover) 1.5%,
+    var(--marker-blue-hover) 98.5%,
+    transparent 100%
+  );
+}
+
+.marker-hover-flow {
+  display: inline;
+  background-image: linear-gradient(
+    104deg,
+    transparent 0%,
+    var(--marker-hover) 1.5%,
+    var(--marker-hover) 98.5%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 0% var(--marker-height, 0.55em);
+  background-position: 0 var(--marker-offset, 88%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.15em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition:
+    background-size var(--transition-marker, 240ms cubic-bezier(0.25, 1, 0.5, 1)),
+    color var(--transition-fast);
+}
+
+.marker-hover-flow:hover,
+.marker-hover-flow:focus-visible {
+  background-size: 100% var(--marker-height, 0.55em);
+  color: var(--primary-hover);
+}
+
+.analog-soft {
+  filter: contrast(0.98) brightness(1.01);
+}
+
+/* Accessibility: respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .marker-hover,
+  .marker-hover-flow,
+  .markdown-content :is(p, li, blockquote) a {
+    transition: none !important;
+  }
+}
+
+/* Accessibility: High Contrast / Forced Colors Mode */
+@media (forced-colors: active) {
+  .marker,
+  .marker-hover,
+  .marker-hover-flow,
+  .markdown-content :is(p, li, blockquote) a {
+    background-image: none !important;
+    text-decoration: underline !important;
+    text-decoration-thickness: 2px !important;
+  }
+}
+
+/* ==========================================================================
+   Note card circular rubber stamp
+   ========================================================================== */
+
+@utility note-stamp {
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  color: var(--stamp-ink);
+  transform: translate(var(--stamp-offset-x, 0px), var(--stamp-offset-y, 0px)) rotate(var(--stamp-base-rotate, -3.5deg));
+  transition: transform var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.note-stamp {
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  color: var(--stamp-ink);
+  transform: translate(var(--stamp-offset-x, 0px), var(--stamp-offset-y, 0px)) rotate(var(--stamp-base-rotate, -3.5deg));
+  transition: transform var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.group:hover .note-stamp {
+  transform: translate(var(--stamp-offset-x, 0px), var(--stamp-offset-y, 0px)) rotate(calc(var(--stamp-base-rotate, -3.5deg) + 1.5deg)) scale(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-stamp {
+    transition: none !important;
+  }
+  .group:hover .note-stamp {
+    transform: translate(var(--stamp-offset-x, 0px), var(--stamp-offset-y, 0px)) rotate(var(--stamp-base-rotate, -3.5deg)) !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .note-stamp {
+    color: CanvasText !important;
+  }
+}
+
+/* ==========================================================================
+   Base styles
+   ========================================================================== */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--background);
+    background-image: radial-gradient(
+      circle,
+      var(--dot-grid) 1px,
+      transparent 1px
+    );
+    background-size: var(--dot-grid-size) var(--dot-grid-size);
+    color: var(--foreground);
+  }
+
+  ::selection {
+    background-color: var(--mark);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ==========================================================================
+   Pagefind search UI
+   Maps Pagefind variables to Patrika design tokens.
+   ========================================================================== */
+
 :root {
   --pf-text: var(--foreground);
-  --pf-text-secondary: var(--muted-foreground);
-  --pf-text-muted: var(--muted-foreground);
+  --pf-text-secondary: var(--muted);
+  --pf-text-muted: var(--muted);
+
   --pf-background: var(--background);
+
   --pf-border: var(--border);
-  --pf-border-focus: var(--foreground);
-  --pf-hover: var(--muted);
+  --pf-border-focus: var(--primary);
+
+  --pf-hover: var(--surface);
   --pf-mark: var(--foreground);
-  --pf-outline-focus: var(--foreground);
-  --pf-font: var(--font-mono);
-  --pf-border-radius: var(--radius-sm);
+  --pf-outline-focus: var(--primary);
+
+  --pf-font: var(--font-serif);
+  --pf-border-radius: var(--radius);
+}
+
+/* Pagefind search results styling in Patrika editorial style */
+.pf-modal-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.pf-result-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+
+.pf-result-type {
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.pf-result-sep {
+  opacity: 0.5;
+}
+
+.pf-result-date {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.pf-result-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--foreground);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.pf-result-title:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.pf-result-excerpt {
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.pf-result-excerpt mark {
+  background-color: var(--mark);
+  color: var(--foreground);
+  border-radius: 1px;
+  padding: 0 2px;
+}
+
+:is(*, #\#):is(*, #\#):is(*, #\#) .pf-modal-close,
+.pf-modal-close {
+  display: flex !important;
 }

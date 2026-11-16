@@ -1,6 +1,8 @@
 ---
 title: Small acts, sustained
+note: "The quality of attention on small things shapes the quality of attention on large things."
 published: 2026-06-10
+updated: 2026-06-12
 category: systems
 color: olive
 tags:

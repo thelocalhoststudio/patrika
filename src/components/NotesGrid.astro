@@ -1,16 +1,13 @@
 ---
-import { type CollectionEntry } from "astro:content";
-import NoteCard from "./NoteCard.astro";
+import type { CollectionEntry } from "astro:content";
+import NoteList from "./NoteList.astro";
 
 interface Props {
   notes: CollectionEntry<"notes">[];
+  class?: string;
 }
 
-const { notes } = Astro.props;
+const { notes, class: className } = Astro.props;
 ---
 
-<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-  {notes.map((note) => (
-    <NoteCard note={note} />
-  ))}
-</div>
+<NoteList notes={notes} class={className} />

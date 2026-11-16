@@ -1,4 +1,6 @@
 ---
+import { templateConfig } from "@/template.config";
+
 interface Props {
   title?: string;
   href?: string;
@@ -10,7 +12,7 @@ interface Props {
 const {
   title,
   href,
-  action = "View All →",
+  action = templateConfig.ui.navigation.viewAll,
   level = "h2",
   class: className,
 } = Astro.props;
@@ -21,14 +23,14 @@ const Heading = level;
 <section class:list={["pt-8", className]}>
   {title && (
     <header class="mb-6 flex items-center justify-between">
-      <Heading class="font-sans text-xs uppercase text-muted-foreground/70">
+      <Heading class="font-mono text-xs uppercase text-muted/70">
         {title}
       </Heading>
 
       {href && (
         <a
           href={href}
-          class="font-mono text-xs uppercase text-muted-foreground/70 hover:text-foreground"
+          class="font-mono text-xs uppercase text-muted/70 hover:text-foreground"
         >
           {action}
         </a>
