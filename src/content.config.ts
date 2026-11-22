@@ -29,6 +29,11 @@ const baseContentSchema = {
   // Short handwritten annotation displayed beneath title in lists and note header
   note: z.string().trim().max(140).optional(),
   
+  // Optional paper presentation override ('dot-grid' | 'ruled' | 'rules')
+  paper: z.union([z.enum(['dot-grid', 'ruled', 'rules']), z.boolean()]).optional(),
+  rules: z.boolean().optional(),
+  marginLine: z.boolean().optional(),
+
   // Author-defined extension point — Patrika assigns no meaning to any key
   // inside `meta`. See site.config.ts's `browse.indexes` for how a key
   // becomes a browsable dimension.

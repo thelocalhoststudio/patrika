@@ -20,8 +20,8 @@ The overarching goal is to create a calm, distraction-free reading experience wh
   - Wikilinks (`[[Note Name]]`, `[[Note Name|Alias]]`, `[[Note Name#Section]]`, `[[#Anchor]]`).
   - Container directives for marginalia and side commentary (`:::aside`, `:::annotation`).
   - Text formatting (`%%comments%%` stripped, `==highlights==` converted to `<mark>`, `++underlines++` converted to `<span class="editorial-underline">`).
-  - Pencil-written editorial marks (`:circle[text]` converted to `<span class="editorial-circle">`, `~~strikethrough~~` with organic pencil strike, `:::pencil-divider` converted to centered short `<hr class="editorial-divider">`).
-  - Image embeds and vault-relative asset path normalization.
+  - Pencil-written editorial marks (`:circle[text]` converted to `<span class="editorial-circle">`, `:squiggle[text]` converted to `<span class="editorial-squiggle">`, `:sparkle[text]` converted to `<span class="editorial-sparkle">`, `~~strikethrough~~` with organic pencil strike, `:::pencil-divider` converted to centered short `<hr class="editorial-divider">`).
+  - Image embeds, open 4-rule editorial frames, and vault-relative asset path normalization.
   - Consecutive image grouping into responsive photo galleries.
 - **Backlinks Engine**: Automatic bidirectional cross-content link mapping across both notes and essays computed at build time from wikilinks and markdown links.
 - **Related Content Engine**: Deterministic taxonomy and tag scoring (`getRelatedEntries()`) surfacing relevant companion writing across posts and notes without external services.
@@ -203,7 +203,7 @@ In development (`import.meta.env.DEV`), all drafts and future-dated posts/notes 
 ### 3. Markdown Pipeline & Sätteri Plugins
 Patrika does not use Remark/Rehype. It uses [Sätteri](https://www.npmjs.com/package/satteri) (`@astrojs/markdown-satteri`) configured in `astro.config.mjs`:
 - **MDAST Plugins**:
-  - `directiveToHtml` (`src/plugins/satteri.ts`): Transforms `:::aside` and `:::annotation` container directives into AST container blocks (`data.hName: 'div'`) tagged with `.marginalia`, `.marginalia--aside`, and `.marginalia--annotation` with labels and optional date attributes, preserving child markdown AST nodes (wikilinks, highlights, underlines, formatting). Also transforms `:circle[...]` text directives into inline `.editorial-circle` spans and `:::pencil-divider` / `::pencil-divider` into centered `<hr class="editorial-divider">` thematic breaks.
+  - `directiveToHtml` (`src/plugins/satteri.ts`): Transforms `:::aside` and `:::annotation` container directives into AST container blocks (`data.hName: 'div'`) tagged with `.marginalia`, `.marginalia--aside`, and `.marginalia--annotation` with labels and optional date attributes, preserving child markdown AST nodes (wikilinks, highlights, underlines, formatting). Also transforms `:circle[...]` text directives into inline `.editorial-circle` spans, `:squiggle[...]` into `.editorial-squiggle` spans, `:sparkle[...]` into `.editorial-sparkle` spans, and `:::pencil-divider` / `::pencil-divider` into centered `<hr class="editorial-divider">` thematic breaks.
   - `obsidianTextFormatting` (`src/plugins/satteri.ts`): Strips `%%comments%%` and transforms `==highlights==` into `<mark class="editorial-highlight">` and `++underlines++` into `<span class="editorial-underline">` as proper AST nodes (`splitMarks`), supporting arbitrary mutual nesting without raw HTML strings.
   - `pencilUnderline` (`src/plugins/satteri.ts`): Backward-compatible alias for `obsidianTextFormatting`.
   - `resolveVaultImagePaths` (`src/plugins/satteri-gallery.ts`): Normalizes vault-style image paths (e.g., bare filenames or `posts/attachments/...`) to relative `./attachments/...`.
@@ -391,12 +391,15 @@ If the answer to any is "no", reconsider the approach.
   - No reading time, table of contents, or series navigation.
 
 ### Editorial Syntaxes & Markdown Features
-- **Hand-Drawn Circle**: `:circle[word or phrase]` transforms into `<span class="editorial-circle">` styled with `--pencil-circle` irregular loop, supporting nested inline formatting and links.
-- **Underline**: `++underlined text++` transforms into `<span class="editorial-underline">` (and `.hand-u`) with organic pencil underline.
+- **Hand-Drawn Circle**: `:circle[word or phrase]` transforms into `<span class="editorial-circle">` styled with open-loop `--pencil-circle`, supporting nested inline formatting and links.
+- **Underline**: `++underlined text++` transforms into `<span class="editorial-underline">` (and `.hand-u`) with organic tapered pencil underline.
+- **Squiggle Underline**: `:squiggle[text]` transforms into `<span class="editorial-squiggle">` with continuous hand-drawn wavy underline that repeats seamlessly and wraps multiline phrases.
+- **Radiating Sparkle**: `:sparkle[text]` transforms into `<span class="editorial-sparkle">` with delicate radiating hand emphasis strokes above and below.
 - **Highlights**: `==highlighted text==` transforms into `<mark>` with yellow highlighter mark.
 - **Marker Treatments**: `.marker` provides a translucent, organic marker stroke behind text. Links can adopt `.marker-hover` or `.marker-hover-flow` for an organic draw animation on hover.
 - **Strikethrough**: Standard Markdown `~~deleted text~~` produces semantic `<del>` styled with `--pencil-strike` organic graphite pencil strike across readable text.
 - **Short Hand-Drawn Divider**: `:::pencil-divider` (or `::pencil-divider`) transforms into `<hr class="editorial-divider">` centered, ~4.5em wide pencil rule.
+- **Editorial Image Frame**: Images, figures, and photo galleries are framed by an open 4-rule architectural/draftsman frame (`.editorial-frame`, `.gallery-single`, `.gallery-grid`) with corner extensions on desktop and full-width bleed on mobile.
 - **Blockquote Attribution**: Final paragraph beginning with an em dash (`— Author`) receives `.blockquote__attribution` with mono typography.
 - **Image Captions**: An italic-only paragraph following an image or gallery is automatically styled as an editorial caption.
 - **Task Lists**: Styled with subtle pencil checkboxes and restrained checkmarks on `:checked`.

@@ -57,6 +57,12 @@ const taxonomyLinks = getEntryTaxonomyLinks(post, authorConfig.browse?.indexes ?
   (tax) => tax.key !== "category"
 );
 
+const isRuled =
+  post.data.paper === "ruled" ||
+  post.data.paper === "rules" ||
+  post.data.paper === true ||
+  post.data.rules === true;
+
 const schema = templateConfig.seo.jsonLd.enabled
   ? {
       "@context": "https://schema.org",
@@ -72,7 +78,11 @@ const schema = templateConfig.seo.jsonLd.enabled
   : undefined;
 ---
 
-<BaseLayout title={post.data.title} description={post.data.description} type="article">
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+>
   {schema && <StructuredData schema={schema} slot="head" />}
   <div class="layout-content">
     <article class:list={["markdown-content layout-prose py-8", { annotated: isAnnotated }]}>
@@ -155,7 +165,7 @@ const schema = templateConfig.seo.jsonLd.enabled
 
       <hr class="not-prose mt-6 border-border/50" />
 
-      <aside data-pagefind-body>
+      <aside data-pagefind-body class:list={[{ "paper-ruled": isRuled }]}>
         <meta data-pagefind-meta="title[content]" content={post.data.title} />
         <meta data-pagefind-meta="type[content]" content="Essay" />
         <meta data-pagefind-meta="date[content]" content={date} />

@@ -27,6 +27,251 @@
 }
 
 /* ==========================================================================
+   Paper Presentation System
+   Default: dot-grid. Optional: ruled-paper with shared vertical rhythm.
+   ========================================================================== */
+
+@utility paper-dot-grid {
+  background-color: var(--background);
+  background-image: radial-gradient(
+    circle,
+    var(--dot-grid) 1px,
+    transparent 1px
+  );
+  background-size: var(--dot-grid-size) var(--dot-grid-size);
+}
+
+@utility paper-ruled {
+  position: relative;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--paper-rhythm) - 1px),
+    var(--paper-rule) calc(var(--paper-rhythm) - 1px),
+    var(--paper-rule) var(--paper-rhythm)
+  );
+  background-size: 100% var(--paper-rhythm);
+  background-position: 0 var(--paper-rule-offset, 26px);
+  padding-left: 3.25rem;
+  box-sizing: border-box;
+
+  /* Traditional notebook vertical red margin line */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 1.5rem;
+    width: 1.5px;
+    background: var(--paper-margin-line);
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+.paper-ruled {
+  position: relative;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--paper-rhythm) - 1px),
+    var(--paper-rule) calc(var(--paper-rhythm) - 1px),
+    var(--paper-rule) var(--paper-rhythm)
+  );
+  background-size: 100% var(--paper-rhythm);
+  background-position: 0 var(--paper-rule-offset, 26px);
+  padding-left: 3.25rem;
+  box-sizing: border-box;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 1.5rem;
+    width: 1.5px;
+    background: var(--paper-margin-line);
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .paper-ruled {
+    padding-left: 2.25rem;
+
+    &::before {
+      left: 1rem;
+    }
+  }
+}
+
+/* ==========================================================================
+   Note Color & Card System
+   Applies palette wash to cards and detail sheets when color is set
+   ========================================================================== */
+
+:is(.note-card, [data-color]) {
+  &[data-color="fig"] {
+    --note-accent: var(--color-fig);
+    --note-surface: light-dark(color-mix(in oklch, var(--color-fig) 8%, var(--surface)), color-mix(in oklch, var(--color-fig) 12%, var(--surface)));
+    --note-border: light-dark(color-mix(in oklch, var(--color-fig) 28%, var(--border)), color-mix(in oklch, var(--color-fig) 32%, var(--border)));
+  }
+  &[data-color="olive"] {
+    --note-accent: var(--color-olive);
+    --note-surface: light-dark(color-mix(in oklch, var(--color-olive) 8%, var(--surface)), color-mix(in oklch, var(--color-olive) 12%, var(--surface)));
+    --note-border: light-dark(color-mix(in oklch, var(--color-olive) 28%, var(--border)), color-mix(in oklch, var(--color-olive) 32%, var(--border)));
+  }
+  &[data-color="sky"] {
+    --note-accent: var(--color-sky);
+    --note-surface: light-dark(color-mix(in oklch, var(--color-sky) 8%, var(--surface)), color-mix(in oklch, var(--color-sky) 12%, var(--surface)));
+    --note-border: light-dark(color-mix(in oklch, var(--color-sky) 28%, var(--border)), color-mix(in oklch, var(--color-sky) 32%, var(--border)));
+  }
+  &[data-color="clay"] {
+    --note-accent: var(--color-clay);
+    --note-surface: light-dark(color-mix(in oklch, var(--color-clay) 8%, var(--surface)), color-mix(in oklch, var(--color-clay) 12%, var(--surface)));
+    --note-border: light-dark(color-mix(in oklch, var(--color-clay) 28%, var(--border)), color-mix(in oklch, var(--color-clay) 32%, var(--border)));
+  }
+  &[data-color="cactus"] {
+    --note-accent: var(--color-cactus);
+    --note-surface: light-dark(color-mix(in oklch, var(--color-cactus) 8%, var(--surface)), color-mix(in oklch, var(--color-cactus) 12%, var(--surface)));
+    --note-border: light-dark(color-mix(in oklch, var(--color-cactus) 28%, var(--border)), color-mix(in oklch, var(--color-cactus) 32%, var(--border)));
+  }
+  &[data-color="oat"] {
+    --note-accent: var(--color-oat);
+    --note-surface: light-dark(color-mix(in oklch, var(--color-oat) 8%, var(--surface)), color-mix(in oklch, var(--color-oat) 12%, var(--surface)));
+    --note-border: light-dark(color-mix(in oklch, var(--color-oat) 28%, var(--border)), color-mix(in oklch, var(--color-oat) 32%, var(--border)));
+  }
+  &[data-color="heather"] {
+    --note-accent: var(--color-heather);
+    --note-surface: light-dark(color-mix(in oklch, var(--color-heather) 8%, var(--surface)), color-mix(in oklch, var(--color-heather) 12%, var(--surface)));
+    --note-border: light-dark(color-mix(in oklch, var(--color-heather) 28%, var(--border)), color-mix(in oklch, var(--color-heather) 32%, var(--border)));
+  }
+  &[data-color="coral"] {
+    --note-accent: var(--color-coral);
+    --note-surface: light-dark(color-mix(in oklch, var(--color-coral) 8%, var(--surface)), color-mix(in oklch, var(--color-coral) 12%, var(--surface)));
+    --note-border: light-dark(color-mix(in oklch, var(--color-coral) 28%, var(--border)), color-mix(in oklch, var(--color-coral) 32%, var(--border)));
+  }
+}
+
+.note-card[data-color] {
+  background-color: var(--note-surface);
+  border-color: var(--note-border);
+
+  &:hover {
+    background-color: color-mix(in oklch, var(--note-surface) 88%, var(--background));
+  }
+
+  .note-stamp {
+    color: var(--note-accent);
+  }
+}
+
+article[data-color] {
+  .note-stamp {
+    color: var(--note-accent);
+  }
+
+  .font-hand {
+    color: var(--note-accent);
+  }
+}
+
+/* ==========================================================================
+   Editorial image frame utilities
+   Open 4-rule architectural/draftsman frame with extending intersecting rules.
+   ========================================================================== */
+
+@utility editorial-frame {
+  position: relative;
+  display: block;
+  margin-block: 2.75rem;
+  padding: var(--image-frame-gap, 1.5rem);
+  box-sizing: border-box;
+
+  /* Horizontal rules extending beyond left and right */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: calc(-1 * var(--image-frame-extension, 18px));
+    inset-block: 0;
+    border-top: 1px solid var(--image-frame-rule);
+    border-bottom: 1px solid var(--image-frame-rule);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Vertical rules extending above and below */
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(-1 * var(--image-frame-extension, 18px));
+    border-left: 1px solid var(--image-frame-rule);
+    border-right: 1px solid var(--image-frame-rule);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* On mobile: clamp extension and prevent overflow */
+  @media (max-width: 640px) {
+    padding: 0.75rem;
+    margin-block: 2rem;
+
+    &::before {
+      inset-inline: 0;
+    }
+
+    &::after {
+      inset-block: -8px;
+    }
+  }
+}
+
+.editorial-frame {
+  position: relative;
+  display: block;
+  margin-block: 2.75rem;
+  padding: var(--image-frame-gap, 1.5rem);
+  box-sizing: border-box;
+}
+
+.editorial-frame::before {
+  content: "";
+  position: absolute;
+  inset-inline: calc(-1 * var(--image-frame-extension, 18px));
+  inset-block: 0;
+  border-top: 1px solid var(--image-frame-rule);
+  border-bottom: 1px solid var(--image-frame-rule);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.editorial-frame::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc(-1 * var(--image-frame-extension, 18px));
+  border-left: 1px solid var(--image-frame-rule);
+  border-right: 1px solid var(--image-frame-rule);
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .editorial-frame {
+    padding: 0.75rem;
+    margin-block: 2rem;
+  }
+  .editorial-frame::before {
+    inset-inline: 0;
+  }
+  .editorial-frame::after {
+    inset-block: -8px;
+  }
+}
+
+/* ==========================================================================
    Editorial marker & analog utilities
    ========================================================================== */
 

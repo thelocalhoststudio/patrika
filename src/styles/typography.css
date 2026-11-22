@@ -297,18 +297,58 @@
 }
 
 /* ==========================================================================
-   Inline galleries (Sätteri plugin)
+   Inline galleries (Sätteri plugin) & Editorial Image Frame
+   Open 4-rule architectural/draftsman frame with extending intersecting rules.
    ========================================================================== */
+
+.editorial-frame,
+.markdown-content .gallery-grid,
+.markdown-content .gallery-single,
+.markdown-content > figure:not(.not-editorial-frame),
+.markdown-content > p:has(> img:only-child) {
+  position: relative;
+  display: block;
+  margin-block: 3rem;
+  padding: var(--image-frame-gap, 1.5rem);
+  box-sizing: border-box;
+}
+
+/* Horizontal rules extending beyond left and right */
+.editorial-frame::before,
+.markdown-content .gallery-grid::before,
+.markdown-content .gallery-single::before,
+.markdown-content > figure:not(.not-editorial-frame)::before,
+.markdown-content > p:has(> img:only-child)::before {
+  content: "";
+  position: absolute;
+  inset-inline: calc(-1 * var(--image-frame-extension, 18px));
+  inset-block: 0;
+  border-top: 1px solid var(--image-frame-rule);
+  border-bottom: 1px solid var(--image-frame-rule);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Vertical rules extending above and below */
+.editorial-frame::after,
+.markdown-content .gallery-grid::after,
+.markdown-content .gallery-single::after,
+.markdown-content > figure:not(.not-editorial-frame)::after,
+.markdown-content > p:has(> img:only-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc(-1 * var(--image-frame-extension, 18px));
+  border-left: 1px solid var(--image-frame-rule);
+  border-right: 1px solid var(--image-frame-rule);
+  pointer-events: none;
+  z-index: 1;
+}
 
 .markdown-content .gallery-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 1rem;
-  margin-block: 2rem;
-}
-
-.markdown-content .gallery-single {
-  margin-block: 2rem;
 }
 
 .markdown-content .gallery-item {
@@ -326,6 +366,39 @@
 
 .markdown-content .gallery-item__image:hover {
   transform: scale(1.02);
+}
+
+/* Mobile full-width bleed treatment */
+@media (max-width: 640px) {
+  .editorial-frame,
+  .markdown-content .gallery-grid,
+  .markdown-content .gallery-single,
+  .markdown-content > figure:not(.not-editorial-frame),
+  .markdown-content > p:has(> img:only-child) {
+    margin-inline: calc(50% - 50vw);
+    width: 100vw;
+    max-width: 100vw;
+    padding-inline: 1rem;
+    padding-block: 1rem;
+    margin-block: 2rem;
+  }
+
+  .editorial-frame::before,
+  .markdown-content .gallery-grid::before,
+  .markdown-content .gallery-single::before,
+  .markdown-content > figure:not(.not-editorial-frame)::before,
+  .markdown-content > p:has(> img:only-child)::before {
+    inset-inline: 0;
+  }
+
+  .editorial-frame::after,
+  .markdown-content .gallery-grid::after,
+  .markdown-content .gallery-single::after,
+  .markdown-content > figure:not(.not-editorial-frame)::after,
+  .markdown-content > p:has(> img:only-child)::after {
+    inset-block: -8px;
+    inset-inline: 1rem;
+  }
 }
 
 /* ==========================================================================
@@ -577,21 +650,96 @@
 
 .editorial-underline,
 .hand-u {
-  background: var(--hand-line) left bottom / 100% .42em no-repeat;
+  position: relative;
+  display: inline;
+  padding-bottom: 0.22em;
+  background: var(--hand-line) left bottom 0.05em / 100% 0.42em no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  padding-bottom: .22em;
 }
 
-/* Hand-drawn pencil circle: :circle[text] */
+/* Hand-drawn pencil circle: :circle[text] (imperfect open-loop pen movement) */
 
 .editorial-circle {
   position: relative;
   display: inline;
-  padding: 0.18em 0.45em;
+  padding: 0.16em 0.48em;
   background: var(--pencil-circle) center / 100% 100% no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* Hand-drawn wavy underline: :squiggle[text] (continuous hand-drawn wave) */
+
+.editorial-squiggle {
+  position: relative;
+  display: inline;
+  padding-bottom: 0.28em;
+  background: var(--hand-squiggle) left bottom 0.04em / 11.5em 0.42em repeat-x;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Hand-drawn radiating emphasis strokes: :sparkle[text] */
+
+.editorial-sparkle {
+  position: relative;
+  display: inline-block;
+  padding-inline: 0.2em;
+  white-space: nowrap;
+}
+
+.editorial-sparkle::before,
+.editorial-sparkle::after {
+  content: "";
+  position: absolute;
+  left: -0.05em;
+  right: -0.05em;
+  background-color: var(--primary);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.editorial-sparkle::before {
+  top: -0.28em;
+  height: 0.45em;
+  -webkit-mask: var(--hand-sparkle-top) center / 100% 100% no-repeat;
+  mask: var(--hand-sparkle-top) center / 100% 100% no-repeat;
+}
+
+.editorial-sparkle::after {
+  bottom: -0.22em;
+  height: 0.35em;
+  -webkit-mask: var(--hand-sparkle-bottom) center / 100% 100% no-repeat;
+  mask: var(--hand-sparkle-bottom) center / 100% 100% no-repeat;
+}
+
+/* Accessibility overrides for handwritten marks */
+@media (prefers-reduced-motion: reduce) {
+  .editorial-circle,
+  .editorial-underline,
+  .editorial-squiggle,
+  .editorial-sparkle {
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .editorial-circle {
+    border: 1.5px solid CanvasText;
+    border-radius: 9999px;
+    background: none !important;
+  }
+  .editorial-underline,
+  .editorial-squiggle {
+    text-decoration: underline !important;
+    text-decoration-thickness: 2px !important;
+    background: none !important;
+  }
+  .editorial-sparkle::before,
+  .editorial-sparkle::after {
+    display: none !important;
+  }
 }
 
 /* Markdown strikethrough: ~~text~~ (subtle pencil strike with visible native fallback) */
@@ -622,6 +770,99 @@
   font-family: var(--font-hand);
   font-weight: 500;
   line-height: 1.15;
+}
+
+/* ==========================================================================
+   Ruled-Paper Vertical Rhythm & Baseline Alignment
+   ========================================================================== */
+
+.paper-ruled,
+:is(body[data-paper="ruled"], [data-paper="ruled"], .paper-ruled) .markdown-content {
+  /* Strict vertical rhythm: every block element's height + margins total an integer multiple of --paper-rhythm */
+  & p {
+    font-size: 1.125rem;
+    line-height: var(--paper-rhythm);
+    margin-top: 0;
+    margin-bottom: var(--paper-rhythm);
+  }
+
+  & ul,
+  & ol {
+    margin-top: 0;
+    margin-bottom: var(--paper-rhythm);
+    padding-inline-start: 1.5rem;
+  }
+
+  & li {
+    font-size: 1.125rem;
+    line-height: var(--paper-rhythm);
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  & blockquote {
+    line-height: var(--paper-rhythm);
+    margin-top: var(--paper-rhythm);
+    margin-bottom: var(--paper-rhythm);
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 1rem;
+    border-left: 2px solid var(--paper-margin-line);
+  }
+
+  & blockquote p {
+    font-size: 1.125rem;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  /* Headings: total vertical height (line-height + margins) MUST be an exact integer multiple of --paper-rhythm (32px) */
+  /* h1: line-height 48px + margin-top 48px + margin-bottom 32px = 128px (4 * 32px) */
+  & h1 {
+    line-height: calc(1.5 * var(--paper-rhythm));
+    margin-top: calc(1.5 * var(--paper-rhythm));
+    margin-bottom: var(--paper-rhythm);
+  }
+
+  /* h2: line-height 48px + margin-top 48px + margin-bottom 32px = 128px (4 * 32px) */
+  & h2 {
+    line-height: calc(1.5 * var(--paper-rhythm));
+    margin-top: calc(1.5 * var(--paper-rhythm));
+    margin-bottom: var(--paper-rhythm);
+  }
+
+  /* h3: line-height 32px + margin-top 32px + margin-bottom 32px = 96px (3 * 32px) */
+  & h3 {
+    line-height: var(--paper-rhythm);
+    margin-top: var(--paper-rhythm);
+    margin-bottom: var(--paper-rhythm);
+  }
+
+  /* Editorial divider in ruled mode: exactly 1 unit of rhythm */
+  & hr.editorial-divider {
+    margin-top: 0;
+    margin-bottom: 0;
+    height: var(--paper-rhythm);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Font-specific baseline calibration */
+  & .font-serif {
+    transform: translateY(var(--baseline-offset-serif, 0px));
+  }
+
+  & :is(.font-hand, .hand, [class*="font-hand"]) {
+    display: inline-block;
+    transform: translateY(var(--baseline-offset-hand, -2px));
+  }
+
+  & :is(.font-caveat, [class*="font-caveat"]) {
+    display: inline-block;
+    transform: translateY(var(--baseline-offset-caveat, -3px));
+  }
 }
 
 /* ==========================================================================

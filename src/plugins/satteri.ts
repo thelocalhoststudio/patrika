@@ -147,15 +147,39 @@ export const blockquoteAttribution = {
 export const directiveToHtml = {
   name: 'directive-to-html',
   textDirective(node: any, ctx: any) {
-    if (node.name !== 'circle') return;
-    ctx.replaceNode(node, {
-      type: 'emphasis',
-      data: {
-        hName: 'span',
-        hProperties: { className: ['editorial-circle'] },
-      },
-      children: node.children,
-    });
+    if (node.name === 'circle') {
+      ctx.replaceNode(node, {
+        type: 'emphasis',
+        data: {
+          hName: 'span',
+          hProperties: { className: ['editorial-circle'] },
+        },
+        children: node.children,
+      });
+      return;
+    }
+    if (node.name === 'squiggle') {
+      ctx.replaceNode(node, {
+        type: 'emphasis',
+        data: {
+          hName: 'span',
+          hProperties: { className: ['editorial-squiggle'] },
+        },
+        children: node.children,
+      });
+      return;
+    }
+    if (node.name === 'sparkle') {
+      ctx.replaceNode(node, {
+        type: 'emphasis',
+        data: {
+          hName: 'span',
+          hProperties: { className: ['editorial-sparkle'] },
+        },
+        children: node.children,
+      });
+      return;
+    }
   },
   leafDirective(node: any, ctx: any) {
     if (node.name !== 'pencil-divider') return;

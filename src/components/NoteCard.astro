@@ -11,7 +11,13 @@ const { note } = Astro.props;
 const href = getNoteUrl(note.id, note.filePath);
 ---
 
-<article class="group flex h-full flex-col border border-border bg-surface/40 p-5 sm:p-6 transition-colors hover:bg-surface">
+<article
+  class:list={[
+    "note-card group flex h-full flex-col border border-border bg-surface/40 p-5 sm:p-6 transition-colors hover:bg-surface",
+    note.data.color && `note-card--${note.data.color}`,
+  ]}
+  data-color={note.data.color}
+>
   <a
     href={href}
     class="flex flex-1 flex-col"

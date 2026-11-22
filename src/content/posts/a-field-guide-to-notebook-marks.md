@@ -32,19 +32,27 @@ Unlike pen or print, a pencil mark carries humility. It acknowledges that today'
 
 A notebook needs different weights of emphasis. Some words require a subtle guide, while others demand an immediate visual focal point.
 
-Consider the four primary inline editorial marks:
+Consider the primary inline editorial marks:
 
 1. **The Hand-Drawn Circle**: Use `:circle[word or phrase]` to draw an irregular pencil loop around a :circle[vital observation] or a :circle[**focal point**] without breaking the line height.
 2. **The Pencil Underline**: Use `++underlined text++` to create an organic ++underlined in graphite++ stroke that sits comfortably beneath the baseline.
-3. **The Highlighter**: Use `==highlighted text==` to cast a soft ==ochre highlight== over a sentence, mirroring a translucent wax pencil.
-4. **The Organic Strikethrough**: Use standard `~~strikethrough~~` to mark ~~a premature thought or discarded direction~~ with a subtle graphite line across readable text.
+3. **The Continuous Squiggle**: Use `:squiggle[wavy phrase]` to draw a rhythmic, hand-drawn :squiggle[wavy pen line under a phrase] that repeats seamlessly and handles multiline wraps.
+4. **The Radiating Sparkle**: Use `:sparkle[word]` to add radiating hand-drawn :sparkle[emphasis strokes] above and below a word.
+5. **The Highlighter**: Use `==highlighted text==` to cast a soft ==ochre highlight== over a sentence, mirroring a translucent wax pencil.
+6. **The Organic Strikethrough**: Use standard `~~strikethrough~~` to mark ~~a premature thought or discarded direction~~ with a subtle graphite line across readable text.
 
-All four marks can coexist naturally in the same sentence: while exploring a draft, you might :circle[circle] the premise, ++underline++ the evidence, ==highlight== the takeaway, and strike through ~~the parts that no longer ring true~~.
+All marks can coexist naturally in the same sentence: while exploring a draft, you might :circle[circle] the premise, ++underline++ the evidence, :squiggle[question] the certainty, :sparkle[illuminate] the core idea, ==highlight== the takeaway, and strike through ~~the parts that no longer ring true~~.
+
+In dense notebook passages, marks frequently span multiple lines: observe how :squiggle[an extended rhythmic wavy underline flows naturally across line boundaries without clipping or resetting its cadence], or how ++a persistent graphite underline traverses through several clauses of a reflective sentence before concluding quietly++, while :circle[a looped pencil circle wraps around a multi-word thought].
 
 :::pencil-divider
 :::
 
 Where a traditional section break demands a full thematic divider, standard Markdown `---` remains a full-width rule. But when pausing between related thoughts inside a single notebook entry, the short hand-drawn divider (`:::pencil-divider`) centers a quiet 4.5em pencil mark on the paper.
+
+![A lone notebook resting on the wooden table](posts/attachments/600x400.png)
+
+*A single study in stillness: graphite on heavy cotton paper.*
 
 > The mark on the page is not an ornament; it is the sediment of an attention that paused.
 >

@@ -13,6 +13,8 @@ type Props = {
   ogImage?: string;
   type?: "website" | "article";
   activePath?: string;
+  paper?: "dot-grid" | "ruled";
+  hasMarginLine?: boolean;
 };
 
 const authorConfig = await getConfig();
@@ -23,6 +25,8 @@ const {
   ogImage,
   type = "website",
   activePath = Astro.url.pathname,
+  paper,
+  hasMarginLine = false,
 } = Astro.props;
 
 const pageTitle = title
@@ -76,7 +80,9 @@ const ogImageUrl = absoluteUrl(ogImage ?? getOgImagePath(activePath), siteUrl);
   </head>
 
   <body
-    class="bg-background text-foreground font-serif min-h-svh">
+    class="bg-background text-foreground font-serif min-h-svh"
+    data-paper={paper}
+    class:list={[{ "has-margin-line": hasMarginLine }]}>
     <Header />
     <main>
       <slot />

@@ -11,10 +11,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Note Accent Palette & Card System**:
+  - Restored 8 warm editorial note accent colors (`fig`, `olive`, `sky`, `clay`, `cactus`, `oat`, `heather`, `coral`) in `tokens.css`.
+  - Added tinted paper surface washes and subtle borders on note cards via `data-color`.
+  - Wired rubber stamp SVG ink to dynamically adopt the note's accent color via `currentColor`.
+- **Comprehensive Documentation Suite & Release Preparation**:
+  - Authored complete 8-guide documentation directory in `docs/` (`getting-started.md`, `configuration.md`, `content-authoring.md`, `markdown-and-editorial.md`, `features.md`, `deployment.md`, `customization.md`, `troubleshooting.md`).
+  - Added Astro Themes Directory release readiness checklist (`docs/RELEASE_CHECKLIST.md`).
+  - Streamlined `README.md` as primary project landing page with copy-ready quickstart, feature overview, and direct links to topic guides.
+  - Added full package metadata (repository, bugs, homepage, description, author, license, keywords) to `package.json`.
 - **Circular Rubber Stamp Engine**:
   - Introduced `NoteStamp.astro` rendering a circular rubber stamp lightly pressed onto a notebook page.
   - Implemented deterministic pseudo-random physical variations in `src/utils/stamp.ts` (Mulberry32 PRNG seeded by FNV-1a hash of note slug) providing organic rotation (-4.5° to +4.0°), positional offset (-3.5px to +3.5px X, -2.5px to +2.5px Y), ink pressure, micro-blur, and procedural ink absorption (`<feTurbulence>`).
   - Integrated dynamic category text curved along an upper SVG `<textPath>` and centered tabular DM Mono publication date, with automatic fallback to date-only rendering.
+- **Shared Paper System & Ruled Paper Presentation**:
+  - Introduced unified vertical rhythm system anchored to `--paper-rhythm: 2rem` across dot-grid and ruled paper modes.
+  - Added baseline-aligned ruled notebook paper presentation (`[data-paper="ruled"]`, `.paper-ruled`) with customizable line spacing, horizontal rule line color (`--paper-rule`), and optional red/pink vertical margin line (`.has-margin-line` / `marginLine: true`).
+  - Added frontmatter controls `paper: 'dot-grid' | 'ruled'` and `marginLine: boolean` to `posts` and `notes` schemas in `src/content.config.ts`.
+- **Handwritten Editorial Marks Expansion**:
+  - Added `:squiggle[text]` transforming to `.editorial-squiggle` for organic notebook emphasis with seamless repeating wavy under-strokes.
+  - Added `:sparkle[text]` transforming to `.editorial-sparkle` for celebratory notation with radiating hand-drawn starburst / asterisk marks.
+  - Refined `:circle[text]` with an authentic open-loop hand-drawn circle SVG mask.
+  - Refined `++underline++` with an organic tapered pencil stroke.
+  - Added full accessibility and high-contrast support (`forced-colors: active`, `prefers-reduced-motion: reduce`) across all editorial marks.
+- **Architectural Editorial Image Frame**:
+  - Implemented an open 4-rule draftsman image frame (`.editorial-frame`) with intersecting hairline rules extending 18px past image corners, generous inner whitespace, and centered image alignment.
+  - Applied frame across single-image paragraphs (`p:has(> img:only-child)`), `figure` wrappers (`ImageWrapper.astro`), and Sätteri galleries (`.gallery-single`, `.gallery-grid`).
+  - Implemented responsive mobile full-width bleed (`margin-inline: calc(50% - 50vw); width: 100vw`) with clean overflow protection while keeping desktop frames centered within the editorial column.
 - **Related Content Engine**:
   - Implemented `getRelatedEntries()` in `src/utils/content.ts` providing deterministic, multi-factor companion writing discovery across posts and notes (+2 points per shared tag, +2 points per shared metadata pair, +1 point for matching category; minimum qualifying score threshold of 2).
   - Added `RelatedContent.astro` rendering contextual reading suggestions below essays and notes with aligned editorial headers (`.related-content__title`).
@@ -46,6 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Scoped Ruled Paper Presentation**: Confined repeating ruled lines specifically to the note content sheet (`.paper-ruled`) rather than full-page `body`, ensuring the site header, title, stamps, and footer remain on clean paper.
+- **Notebook Red Margin Line**: Restored visible pencil-red vertical margin line (`--paper-margin-line`) positioned with positive container padding (`padding-left: 3.25rem`) to prevent boundary clipping across viewports.
+- **Text Baseline Rhythm Alignment**: Calibrated `--paper-rule-offset: 26px` and locked body line-height to `32px` (`var(--paper-rhythm)`) with strict integer multiple rhythm blocks so Literata text sits squarely on background rules.
 - **Related Writing Heading Typography**: Fixed an issue where `.markdown-content h2` prose sizing inadvertently enlarged the "Related Writing" section header; introduced `.related-content__title` in `typography.css` matching `.backlinks__title`.
 - **Colophon Documentation Accuracy**: Corrected typeface attribution from "Space Mono" to DM Mono and added Patrick Hand documentation for handwritten annotations.
 - **Backlink Parsing Edge Cases**: Eliminated false-positive backlink matches by stripping fenced code blocks and inline code spans before link extraction.

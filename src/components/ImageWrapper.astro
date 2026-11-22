@@ -59,7 +59,7 @@ const isAstroImage = (src: unknown): src is ImageMetadata =>
 )}
 
 {src && !bare && (
-  <figure class="border border-border rounded-sm overflow-hidden">
+  <figure class="editorial-frame">
     {isAstroImage(src) ? (
       <Picture
         src={src}
@@ -76,7 +76,7 @@ const isAstroImage = (src: unknown): src is ImageMetadata =>
       <img src={src} alt={alt} loading={loading} class={imageClass} />
     )}
     {caption && (
-      <figcaption class="mt-2 text-sm text-center text-muted leading-snug">{caption}</figcaption>
+      <figcaption class="mt-3 text-sm text-center text-muted leading-snug font-serif">{caption}</figcaption>
     )}
   </figure>
 )}

@@ -2,16 +2,39 @@
   "name": "patrikaa",
   "type": "module",
   "version": "0.0.1",
+  "description": "A notebook-inspired personal publishing theme built with Astro for essays, notes, and personal knowledge.",
+  "license": "MIT",
+  "author": "The Localhost Studio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thelocalhoststudio/patrika.git"
+  },
+  "homepage": "https://github.com/thelocalhoststudio/patrika#readme",
+  "bugs": {
+    "url": "https://github.com/thelocalhoststudio/patrika/issues"
+  },
+  "keywords": [
+    "astro",
+    "astro-theme",
+    "astro-template",
+    "notebook",
+    "commonplace-book",
+    "markdown",
+    "obsidian",
+    "satteri",
+    "minimal",
+    "editorial",
+    "typography"
+  ],
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev --host --background",
+    "dev": "astro dev",
     "build": "astro build && pagefind --site dist && cp -r dist/pagefind public/",
     "preview": "astro preview",
     "astro": "astro",
-    "check:contrast": "node scripts/check-contrast.mjs",
-    "format": "prettier --write ."
+    "check:contrast": "node scripts/check-contrast.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.7",
